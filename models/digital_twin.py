@@ -83,8 +83,13 @@ class DigitalTwin:
 
         theta_out_meas = self.encoder.read(theta_out_true)
         error = theta_ref - theta_out_meas
-        ff = 0.0 if self.feedforward is None else self.feedforward(theta_out_meas, theta_ref, omega_ref, alpha_ref)
-        V_cmd = self.pid.step(error, theta_out_meas, ff)
+        # The extra arguments are passed only when an opt-in feature needs them, so any controller with step(error) still works here
+        # (the exported controller, the relay of the on-hardware tuning tier).
+        if self.feedforward is None and not getattr(getattr(self.pid, "p", None), "derivative_on_measurement", False):
+            V_cmd = self.pid.step(error)
+        else:
+            ff = 0.0 if self.feedforward is None else self.feedforward(theta_out_meas, theta_ref, omega_ref, alpha_ref)
+            V_cmd = self.pid.step(error, theta_out_meas, ff)
 
         V_applied = V_cmd
         if self.delay_steps > 0:

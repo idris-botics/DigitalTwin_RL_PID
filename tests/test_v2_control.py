@@ -146,3 +146,23 @@ def test_study_scenarios_are_reproducible_and_feasible():
     for level in ("identified", "datasheet"):
         a, b = scenario(cfg, level, 41000), scenario(cfg, level, 41000)
         assert a == b and feasibility(cfg, a["mass"], a["length"], a["target"])["margin_path"] >= 1.5
+
+
+def test_a_controller_with_only_step_error_still_drives_the_twin():
+    class Relay:
+        def step(self, error):
+            return 3.0 if error > 0 else -3.0
+
+        def reset(self):
+            pass
+
+    tw = build_twin_from_config(load_base_config(), 1.0, 0.0, 0.0)
+    tw.pid = Relay()
+    assert tw.step(1.0)["V_cmd"] == 3.0
+
+
+def test_derivative_on_measurement_is_wired_through_the_factory():
+    cfg = load_base_config()
+    kick = build_twin_from_config(cfg, 1.0, 0.0, 0.3).step(1.0)["V_cmd"]
+    cfg["controller"]["derivative_on_measurement"] = True
+    assert build_twin_from_config(cfg, 1.0, 0.0, 0.3).step(1.0)["V_cmd"] == pytest.approx(1.0) and kick > 10.0
