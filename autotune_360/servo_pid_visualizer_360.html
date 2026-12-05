@@ -4933,6 +4933,8 @@ const DTRL_CONFIG = {
     "supply.V_rated": "DATASHEET",
     "gearbox.ratio": "DATASHEET",
     "gearbox.efficiency": "ESTIMATED",
+    "gearbox.directional_efficiency": "ASSUMED",
+    "gearbox.backlash_deg": "UNKNOWN",
     "encoder.hall_sensors": "DATASHEET",
     "encoder.quadrature_multiplier": "DATASHEET",
     "encoder.base_cpr": "DATASHEET",
@@ -4958,6 +4960,8 @@ const DTRL_CONFIG = {
     "simulation.theta_ref_default_deg": "ASSUMED",
     "simulation.run_duration_s": "ASSUMED",
     "controller.derivative_filter_tau_s": "ASSUMED",
+    "controller.derivative_on_measurement": "ASSUMED",
+    "controller.bumpless_ki": "ASSUMED",
     "driver.delay_steps": "ASSUMED",
     "joint.B_joint_Nms_per_rad": "UNKNOWN",
     "joint.tau_coulomb_Nm": "UNKNOWN",
@@ -4966,7 +4970,7 @@ const DTRL_CONFIG = {
     "sensitivity_ranges.calculated_rel": "CALCULATED",
     "sensitivity_ranges.assumed_rel": "ESTIMATED"
   },
-  "yamlSha256": "bf829083b1ef05829c5cb6e02e8a35e4a5846702d9b0751e2de2744feb76eab9",
+  "yamlSha256": "def8e0caac2dd54946332f982854b827cef08bd5ece9f15a45f36f6bfec41c9e",
   "defaultMotor": "rmcs_3070",
   "motors": {
     "rmcs_3070": {
