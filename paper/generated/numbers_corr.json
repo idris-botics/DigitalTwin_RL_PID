@@ -1683,5 +1683,1425 @@
   "source": "results/v5_compare_static/per_episode.csv",
   "tex": "\\ensuremath{-}0.15",
   "value": -0.1522799999999993
+ },
+ "VRefChangesExtConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.845",
+  "value": 0.8445299999999998
+ },
+ "VRefChangesExtConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{1.9\\times 10^{-10}}",
+  "value": 1.8950085212994503e-10
+ },
+ "VRefChangesExtConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.398",
+  "value": 0.39835000000000065
+ },
+ "VRefChangesExtConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.597",
+  "value": 0.5969300000000004
+ },
+ "VRefChangesExtConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{1.9\\times 10^{-11}}",
+  "value": 1.8950085212994504e-11
+ },
+ "VRefChangesExtKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "1.80",
+  "value": 1.8038337351207068
+ },
+ "VRefChangesExtKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.59",
+  "value": 0.5906400271340679
+ },
+ "VRefChangesExtKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "40.92",
+  "value": 40.922499010846245
+ },
+ "VRefChangesN": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "180",
+  "value": 180
+ },
+ "VRefChangesOrigKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.80",
+  "value": 0.7978460977193835
+ },
+ "VRefChangesOrigKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "11.30",
+  "value": 11.298372408585703
+ },
+ "VRefChangesOrigKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "33.30",
+  "value": 33.30295672978777
+ },
+ "VRefChangesPpoConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.694",
+  "value": 0.6944851249999995
+ },
+ "VRefChangesPpoConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.381",
+  "value": 0.381405
+ },
+ "VRefChangesPpoConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.579",
+  "value": 0.5794000000000006
+ },
+ "VRefChangesPpoConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.5\\times 10^{-13}}",
+  "value": 3.5307636482258777e-13
+ },
+ "VRefChangesPpoExtHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.135",
+  "value": 0.13541999999999987
+ },
+ "VRefChangesPpoExtHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.049",
+  "value": 0.04890205469438458
+ },
+ "VRefChangesPpoExtLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.023",
+  "value": -0.022784999999998945
+ },
+ "VRefChangesPpoExtMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.092",
+  "value": 0.0920099999999997
+ },
+ "VRefChangesPpoExtP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.012",
+  "value": 0.012225513673596144
+ },
+ "VRefChangesPpoRuleHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.001",
+  "value": 0.0008300000000005525
+ },
+ "VRefChangesPpoRuleHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.5\\times 10^{-5}}",
+  "value": 3.50610684345589e-05
+ },
+ "VRefChangesPpoRuleLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.211",
+  "value": -0.2112299999999987
+ },
+ "VRefChangesPpoRuleMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.076",
+  "value": -0.075685
+ },
+ "VRefChangesPpoRuleP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.9\\times 10^{-6}}",
+  "value": 3.895674270506544e-06
+ },
+ "VRefChangesRuleConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+1.021",
+  "value": 1.0210650000000001
+ },
+ "VRefChangesRuleConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.3\\times 10^{-13}}",
+  "value": 3.2569230830149417e-13
+ },
+ "VRefChangesRuleConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.481",
+  "value": 0.48131000000000057
+ },
+ "VRefChangesRuleConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.745",
+  "value": 0.7449699999999999
+ },
+ "VRefChangesRuleConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{2.9\\times 10^{-14}}",
+  "value": 2.8747155763922183e-14
+ },
+ "VRefOodExtConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.005",
+  "value": -0.005479249999999929
+ },
+ "VRefOodExtConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{5.2\\times 10^{-5}}",
+  "value": 5.166570996572332e-05
+ },
+ "VRefOodExtConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.010",
+  "value": -0.009885000000000144
+ },
+ "VRefOodExtConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.008",
+  "value": -0.007509999999999906
+ },
+ "VRefOodExtConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{6.5\\times 10^{-6}}",
+  "value": 6.458213745715415e-06
+ },
+ "VRefOodExtKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "1.34",
+  "value": 1.3352818344223973
+ },
+ "VRefOodExtKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.00",
+  "value": 0.0
+ },
+ "VRefOodExtKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "30.81",
+  "value": 30.81497617230444
+ },
+ "VRefOodN": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "186",
+  "value": 186
+ },
+ "VRefOodOrigKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "1.32",
+  "value": 1.3165664262384769
+ },
+ "VRefOodOrigKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.01",
+  "value": 0.01410725730604218
+ },
+ "VRefOodOrigKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "29.59",
+  "value": 29.587870536858457
+ },
+ "VRefOodPpoConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.013",
+  "value": 0.012725000000000097
+ },
+ "VRefOodPpoConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.068",
+  "value": -0.0676900000000007
+ },
+ "VRefOodPpoConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.020",
+  "value": -0.01990500000000006
+ },
+ "VRefOodPpoConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{8.8\\times 10^{-6}}",
+  "value": 8.768014732866504e-06
+ },
+ "VRefOodPpoExtHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.021",
+  "value": 0.02116999999999991
+ },
+ "VRefOodPpoExtHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{1.8\\times 10^{-4}}",
+  "value": 0.00017783844307581295
+ },
+ "VRefOodPpoExtLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.062",
+  "value": -0.0625
+ },
+ "VRefOodPpoExtMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.010",
+  "value": -0.01036999999999999
+ },
+ "VRefOodPpoExtP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.0\\times 10^{-5}}",
+  "value": 2.9639740512635493e-05
+ },
+ "VRefOodPpoRuleHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.193",
+  "value": -0.19322000000000017
+ },
+ "VRefOodPpoRuleHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.0012",
+  "value": 0.001173431965857086
+ },
+ "VRefOodPpoRuleLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.237",
+  "value": -0.2369782499999997
+ },
+ "VRefOodPpoRuleMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.215",
+  "value": -0.2147349999999999
+ },
+ "VRefOodPpoRuleP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{2.3\\times 10^{-4}}",
+  "value": 0.00023468639317141723
+ },
+ "VRefOodRuleConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.241",
+  "value": 0.24060999999999932
+ },
+ "VRefOodRuleConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.95",
+  "value": 0.9511959936479409
+ },
+ "VRefOodRuleConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.067",
+  "value": 0.0671400000000002
+ },
+ "VRefOodRuleConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.191",
+  "value": 0.19138500000000014
+ },
+ "VRefOodRuleConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.95",
+  "value": 0.9511959936479409
+ },
+ "VRefStaticExtConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.004",
+  "value": 0.003940000000000055
+ },
+ "VRefStaticExtConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.21",
+  "value": 0.20578613814491498
+ },
+ "VRefStaticExtConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.008",
+  "value": -0.007829999999999782
+ },
+ "VRefStaticExtConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.003",
+  "value": -0.0034000000000000696
+ },
+ "VRefStaticExtConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.1",
+  "value": 0.10289306907245749
+ },
+ "VRefStaticExtKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "1.08",
+  "value": 1.0846792096832092
+ },
+ "VRefStaticExtKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.00",
+  "value": 0.0
+ },
+ "VRefStaticExtKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "27.28",
+  "value": 27.27933466197124
+ },
+ "VRefStaticN": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "195",
+  "value": 195
+ },
+ "VRefStaticOrigKd": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "1.05",
+  "value": 1.0532531409907815
+ },
+ "VRefStaticOrigKi": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "0.02",
+  "value": 0.017634071632552723
+ },
+ "VRefStaticOrigKp": {
+  "source": "results/v6_ref_v5/constants.json",
+  "tex": "29.59",
+  "value": 29.587870536858457
+ },
+ "VRefStaticPpoConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.105",
+  "value": -0.10470000000000024
+ },
+ "VRefStaticPpoConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.162",
+  "value": -0.16246000000000027
+ },
+ "VRefStaticPpoConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.127",
+  "value": -0.12680999999999987
+ },
+ "VRefStaticPpoConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{5.9\\times 10^{-17}}",
+  "value": 5.868562753873176e-17
+ },
+ "VRefStaticPpoExtHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.094",
+  "value": -0.09448999999999996
+ },
+ "VRefStaticPpoExtHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{3.3\\times 10^{-13}}",
+  "value": 3.2569230830149417e-13
+ },
+ "VRefStaticPpoExtLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.171",
+  "value": -0.17118374999999952
+ },
+ "VRefStaticPpoExtMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.121",
+  "value": -0.12053000000000003
+ },
+ "VRefStaticPpoExtP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{2.7\\times 10^{-14}}",
+  "value": 2.714102569179118e-14
+ },
+ "VRefStaticPpoRuleHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.215",
+  "value": -0.21494999999999997
+ },
+ "VRefStaticPpoRuleHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{5.3\\times 10^{-5}}",
+  "value": 5.260364986038814e-05
+ },
+ "VRefStaticPpoRuleLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.280",
+  "value": -0.2796400000000001
+ },
+ "VRefStaticPpoRuleMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.238",
+  "value": -0.23751999999999995
+ },
+ "VRefStaticPpoRuleP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{7.5\\times 10^{-6}}",
+  "value": 7.514807122912592e-06
+ },
+ "VRefStaticRuleConstHi": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.163",
+  "value": 0.16281999999999996
+ },
+ "VRefStaticRuleConstHolm": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.15",
+  "value": 0.15295423699103639
+ },
+ "VRefStaticRuleConstLo": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.090",
+  "value": 0.08973824999999995
+ },
+ "VRefStaticRuleConstMed": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.142",
+  "value": 0.14159999999999995
+ },
+ "VRefStaticRuleConstP": {
+  "source": "results/v6_ref_v5/per_episode.csv",
+  "tex": "0.051",
+  "value": 0.05098474566367879
+ },
+ "VSixChangesExtConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.845",
+  "value": 0.8445299999999998
+ },
+ "VSixChangesExtConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{1.9\\times 10^{-10}}",
+  "value": 1.8950085212994503e-10
+ },
+ "VSixChangesExtConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.398",
+  "value": 0.39835000000000065
+ },
+ "VSixChangesExtConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.597",
+  "value": 0.5969300000000004
+ },
+ "VSixChangesExtConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{1.9\\times 10^{-11}}",
+  "value": 1.8950085212994504e-11
+ },
+ "VSixChangesExtKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "1.80",
+  "value": 1.8038337351207068
+ },
+ "VSixChangesExtKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.59",
+  "value": 0.5906400271340679
+ },
+ "VSixChangesExtKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "40.92",
+  "value": 40.922499010846245
+ },
+ "VSixChangesMinusVFiveHi": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.050",
+  "value": 0.04953000000000074
+ },
+ "VSixChangesMinusVFiveHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "0.076",
+  "value": 0.07579720288106119
+ },
+ "VSixChangesMinusVFiveLo": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.072",
+  "value": -0.07206999999999919
+ },
+ "VSixChangesMinusVFiveMean": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.441",
+  "value": 0.44050472222222226
+ },
+ "VSixChangesMinusVFiveMed": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.004",
+  "value": -0.0044199999999996464
+ },
+ "VSixChangesN": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "180",
+  "value": 180
+ },
+ "VSixChangesOrcPct": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "29",
+  "value": 29.261145864803343
+ },
+ "VSixChangesOrigKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.80",
+  "value": 0.7978460977193835
+ },
+ "VSixChangesOrigKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "11.30",
+  "value": 11.298372408585703
+ },
+ "VSixChangesOrigKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "33.30",
+  "value": 33.30295672978777
+ },
+ "VSixChangesPpoConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.872",
+  "value": 0.8718000000000004
+ },
+ "VSixChangesPpoConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.304",
+  "value": 0.3042499999999997
+ },
+ "VSixChangesPpoConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.579",
+  "value": 0.5787500000000003
+ },
+ "VSixChangesPpoConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{1.1\\times 10^{-9}}",
+  "value": 1.0726033662018454e-09
+ },
+ "VSixChangesPpoExtHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.087",
+  "value": 0.08735999999999988
+ },
+ "VSixChangesPpoExtHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "1",
+  "value": 1.0
+ },
+ "VSixChangesPpoExtLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.011",
+  "value": -0.010596250000000147
+ },
+ "VSixChangesPpoExtMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.240",
+  "value": -0.24003488888888896
+ },
+ "VSixChangesPpoExtMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.040",
+  "value": 0.03986499999999982
+ },
+ "VSixChangesPpoExtP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.56",
+  "value": 0.5552138560847673
+ },
+ "VSixChangesPpoRuleHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.079",
+  "value": 0.07873999999999981
+ },
+ "VSixChangesPpoRuleHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "1",
+  "value": 1.0
+ },
+ "VSixChangesPpoRuleLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.041",
+  "value": -0.040953249999999476
+ },
+ "VSixChangesPpoRuleMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.120",
+  "value": -0.12007027777777773
+ },
+ "VSixChangesPpoRuleMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.026",
+  "value": 0.026495000000000157
+ },
+ "VSixChangesPpoRuleP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.55",
+  "value": 0.547578069045088
+ },
+ "VSixChangesRuleConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+1.021",
+  "value": 1.0210650000000001
+ },
+ "VSixChangesRuleConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{3.2\\times 10^{-13}}",
+  "value": 3.16218713403144e-13
+ },
+ "VSixChangesRuleConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.481",
+  "value": 0.48131000000000057
+ },
+ "VSixChangesRuleConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.745",
+  "value": 0.7449699999999999
+ },
+ "VSixChangesRuleConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{2.9\\times 10^{-14}}",
+  "value": 2.8747155763922183e-14
+ },
+ "VSixChangesSeedAExtHi": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.217",
+  "value": 0.21738949999999957
+ },
+ "VSixChangesSeedAExtLo": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.183",
+  "value": -0.1828050000000001
+ },
+ "VSixChangesSeedAExtMean": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.608",
+  "value": -0.6078513888888889
+ },
+ "VSixChangesSeedAExtMed": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.057",
+  "value": 0.05695500000000009
+ },
+ "VSixChangesSeedAMed": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "+0.54",
+  "value": 0.5417999999999994
+ },
+ "VSixChangesSeedBExtHi": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.087",
+  "value": 0.08735999999999988
+ },
+ "VSixChangesSeedBExtLo": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.011",
+  "value": -0.010596250000000147
+ },
+ "VSixChangesSeedBExtMean": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.240",
+  "value": -0.240034888888889
+ },
+ "VSixChangesSeedBExtMed": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.040",
+  "value": 0.03986499999999982
+ },
+ "VSixChangesSeedBMed": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "+0.58",
+  "value": 0.5787500000000003
+ },
+ "VSixChangesSeedCExtHi": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.028",
+  "value": -0.027988249999999645
+ },
+ "VSixChangesSeedCExtLo": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.371",
+  "value": -0.37134125000000007
+ },
+ "VSixChangesSeedCExtMean": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.996",
+  "value": -0.9957156666666668
+ },
+ "VSixChangesSeedCExtMed": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.139",
+  "value": -0.13905499999999993
+ },
+ "VSixChangesSeedCMed": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "+0.44",
+  "value": 0.43721999999999994
+ },
+ "VSixChangesSeedDExtHi": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.017",
+  "value": -0.016524999999999457
+ },
+ "VSixChangesSeedDExtLo": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.185",
+  "value": -0.1854849999999999
+ },
+ "VSixChangesSeedDExtMean": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.418",
+  "value": -0.4182837222222223
+ },
+ "VSixChangesSeedDExtMed": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.101",
+  "value": -0.10054500000000055
+ },
+ "VSixChangesSeedDMed": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "+0.37",
+  "value": 0.36987999999999976
+ },
+ "VSixChangesSeedEExtHi": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.026",
+  "value": 0.025949999999999473
+ },
+ "VSixChangesSeedEExtLo": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.100",
+  "value": -0.09972999999999965
+ },
+ "VSixChangesSeedEExtMean": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.317",
+  "value": -0.31743944444444455
+ },
+ "VSixChangesSeedEExtMed": {
+  "source": "results/v6_compare_changes/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.006",
+  "value": -0.006444999999999812
+ },
+ "VSixChangesSeedEMed": {
+  "source": "results/v6_compare_changes/per_episode.csv",
+  "tex": "+0.55",
+  "value": 0.5464150000000001
+ },
+ "VSixOodExtConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.005",
+  "value": -0.005479249999999929
+ },
+ "VSixOodExtConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{5.8\\times 10^{-5}}",
+  "value": 5.812392371143873e-05
+ },
+ "VSixOodExtConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.010",
+  "value": -0.009885000000000144
+ },
+ "VSixOodExtConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.008",
+  "value": -0.007509999999999906
+ },
+ "VSixOodExtConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{6.5\\times 10^{-6}}",
+  "value": 6.458213745715415e-06
+ },
+ "VSixOodExtKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "1.34",
+  "value": 1.3352818344223973
+ },
+ "VSixOodExtKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.00",
+  "value": 0.0
+ },
+ "VSixOodExtKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "30.81",
+  "value": 30.81497617230444
+ },
+ "VSixOodMinusVFiveHi": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.099",
+  "value": 0.09903999999999957
+ },
+ "VSixOodMinusVFiveHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{1.5\\times 10^{-4}}",
+  "value": 0.00014738401250786846
+ },
+ "VSixOodMinusVFiveLo": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{-}0.021",
+  "value": -0.02067500000000022
+ },
+ "VSixOodMinusVFiveMean": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.742",
+  "value": 0.7423025806451614
+ },
+ "VSixOodMinusVFiveMed": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.016",
+  "value": 0.015910000000000313
+ },
+ "VSixOodN": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "186",
+  "value": 186
+ },
+ "VSixOodOrcPct": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "19",
+  "value": 19.061335882919536
+ },
+ "VSixOodOrigKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "1.32",
+  "value": 1.3165664262384769
+ },
+ "VSixOodOrigKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.01",
+  "value": 0.01410725730604218
+ },
+ "VSixOodOrigKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "29.59",
+  "value": 29.587870536858457
+ },
+ "VSixOodPpoConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.057",
+  "value": 0.05692099999999962
+ },
+ "VSixOodPpoConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.024",
+  "value": -0.0241514999999999
+ },
+ "VSixOodPpoConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.036",
+  "value": 0.035800000000000054
+ },
+ "VSixOodPpoConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{2.6\\times 10^{-4}}",
+  "value": 0.00025825203572357156
+ },
+ "VSixOodPpoExtHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.068",
+  "value": 0.06766974999999976
+ },
+ "VSixOodPpoExtHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{9.3\\times 10^{-4}}",
+  "value": 0.0009301198640608932
+ },
+ "VSixOodPpoExtLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.014",
+  "value": -0.013720874999999926
+ },
+ "VSixOodPpoExtMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.270",
+  "value": 0.27046107526881713
+ },
+ "VSixOodPpoExtMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.044",
+  "value": 0.04438500000000012
+ },
+ "VSixOodPpoExtP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{1.2\\times 10^{-4}}",
+  "value": 0.00011626498300761165
+ },
+ "VSixOodPpoRuleHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.065",
+  "value": -0.0645699999999998
+ },
+ "VSixOodPpoRuleHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "1",
+  "value": 1.0
+ },
+ "VSixOodPpoRuleLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.241",
+  "value": -0.24104499999999973
+ },
+ "VSixOodPpoRuleMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.605",
+  "value": 0.6046582795698924
+ },
+ "VSixOodPpoRuleMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.171",
+  "value": -0.17066499999999962
+ },
+ "VSixOodPpoRuleP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.26",
+  "value": 0.26327232457833133
+ },
+ "VSixOodRuleConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.241",
+  "value": 0.24060999999999932
+ },
+ "VSixOodRuleConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "1",
+  "value": 1.0
+ },
+ "VSixOodRuleConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.067",
+  "value": 0.0671400000000002
+ },
+ "VSixOodRuleConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.191",
+  "value": 0.19138500000000014
+ },
+ "VSixOodRuleConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.95",
+  "value": 0.9511959936479409
+ },
+ "VSixOodSeedAExtHi": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.109",
+  "value": 0.10891000000000006
+ },
+ "VSixOodSeedAExtLo": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.073",
+  "value": 0.07256499999999999
+ },
+ "VSixOodSeedAExtMean": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.088",
+  "value": -0.0881843010752688
+ },
+ "VSixOodSeedAExtMed": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.092",
+  "value": 0.09242499999999998
+ },
+ "VSixOodSeedAMed": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "+0.09",
+  "value": 0.09114500000000003
+ },
+ "VSixOodSeedBExtHi": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.052",
+  "value": 0.05238999999999994
+ },
+ "VSixOodSeedBExtLo": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.019",
+  "value": 0.019489999999999785
+ },
+ "VSixOodSeedBExtMean": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.158",
+  "value": 0.1577822580645161
+ },
+ "VSixOodSeedBExtMed": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.031",
+  "value": 0.03127499999999994
+ },
+ "VSixOodSeedBMed": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "+0.02",
+  "value": 0.020725000000000104
+ },
+ "VSixOodSeedCExtHi": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.049",
+  "value": 0.04861000000000004
+ },
+ "VSixOodSeedCExtLo": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.069",
+  "value": -0.06913999999999998
+ },
+ "VSixOodSeedCExtMean": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.435",
+  "value": -0.4345094086021505
+ },
+ "VSixOodSeedCExtMed": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.020",
+  "value": -0.019670000000000076
+ },
+ "VSixOodSeedCMed": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "\\ensuremath{-}0.03",
+  "value": -0.025644999999999918
+ },
+ "VSixOodSeedDExtHi": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.068",
+  "value": 0.06766974999999976
+ },
+ "VSixOodSeedDExtLo": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.014",
+  "value": -0.013720874999999926
+ },
+ "VSixOodSeedDExtMean": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.270",
+  "value": 0.27046107526881713
+ },
+ "VSixOodSeedDExtMed": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.044",
+  "value": 0.04438500000000012
+ },
+ "VSixOodSeedDMed": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "+0.04",
+  "value": 0.035800000000000054
+ },
+ "VSixOodSeedEExtHi": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.069",
+  "value": 0.06888999999999967
+ },
+ "VSixOodSeedEExtLo": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.038",
+  "value": 0.037719999999999754
+ },
+ "VSixOodSeedEExtMean": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.199",
+  "value": 0.1990828494623655
+ },
+ "VSixOodSeedEExtMed": {
+  "source": "results/v6_compare_ood/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.052",
+  "value": 0.05204999999999993
+ },
+ "VSixOodSeedEMed": {
+  "source": "results/v6_compare_ood/per_episode.csv",
+  "tex": "+0.04",
+  "value": 0.03641500000000075
+ },
+ "VSixStaticExtConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.004",
+  "value": 0.003940000000000055
+ },
+ "VSixStaticExtConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.62",
+  "value": 0.6173584144347449
+ },
+ "VSixStaticExtConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.008",
+  "value": -0.007829999999999782
+ },
+ "VSixStaticExtConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.003",
+  "value": -0.0034000000000000696
+ },
+ "VSixStaticExtConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.1",
+  "value": 0.10289306907245749
+ },
+ "VSixStaticExtKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "1.08",
+  "value": 1.0846792096832092
+ },
+ "VSixStaticExtKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.00",
+  "value": 0.0
+ },
+ "VSixStaticExtKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "27.28",
+  "value": 27.27933466197124
+ },
+ "VSixStaticMinusVFiveHi": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.183",
+  "value": 0.18274999999999997
+ },
+ "VSixStaticMinusVFiveHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "\\ensuremath{2.0\\times 10^{-30}}",
+  "value": 2.027707437615024e-30
+ },
+ "VSixStaticMinusVFiveLo": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.118",
+  "value": 0.11823225000000029
+ },
+ "VSixStaticMinusVFiveMean": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.318",
+  "value": 0.31828430769230764
+ },
+ "VSixStaticMinusVFiveMed": {
+  "source": "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv",
+  "tex": "+0.140",
+  "value": 0.14048999999999978
+ },
+ "VSixStaticN": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "195",
+  "value": 195
+ },
+ "VSixStaticOrcPct": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "18",
+  "value": 17.687129977120094
+ },
+ "VSixStaticOrigKd": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "1.05",
+  "value": 1.0532531409907815
+ },
+ "VSixStaticOrigKi": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "0.02",
+  "value": 0.017634071632552723
+ },
+ "VSixStaticOrigKp": {
+  "source": "results/v6_sensitivity/constants.json",
+  "tex": "29.59",
+  "value": 29.587870536858457
+ },
+ "VSixStaticPpoConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.070",
+  "value": 0.06966000000000028
+ },
+ "VSixStaticPpoConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.020",
+  "value": 0.01966000000000001
+ },
+ "VSixStaticPpoConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.036",
+  "value": 0.036079999999999224
+ },
+ "VSixStaticPpoConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{2.0\\times 10^{-16}}",
+  "value": 1.999693561141965e-16
+ },
+ "VSixStaticPpoExtHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.032",
+  "value": 0.03215000000000012
+ },
+ "VSixStaticPpoExtLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.016",
+  "value": 0.01625000000000032
+ },
+ "VSixStaticPpoExtMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.132",
+  "value": 0.13247646153846154
+ },
+ "VSixStaticPpoExtMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.022",
+  "value": 0.022159999999999513
+ },
+ "VSixStaticPpoExtP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{1.5\\times 10^{-12}}",
+  "value": 1.547721596047841e-12
+ },
+ "VSixStaticPpoRuleHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.049",
+  "value": -0.04881000000000002
+ },
+ "VSixStaticPpoRuleHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "1",
+  "value": 1.0
+ },
+ "VSixStaticPpoRuleLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.151",
+  "value": -0.1506400000000001
+ },
+ "VSixStaticPpoRuleMean": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.173",
+  "value": 0.1727922564102564
+ },
+ "VSixStaticPpoRuleMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.106",
+  "value": -0.10571000000000019
+ },
+ "VSixStaticPpoRuleP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.95",
+  "value": 0.9474586692140553
+ },
+ "VSixStaticRuleConstHi": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.163",
+  "value": 0.16281999999999996
+ },
+ "VSixStaticRuleConstHolm": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.36",
+  "value": 0.35689321964575155
+ },
+ "VSixStaticRuleConstLo": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.090",
+  "value": 0.08973824999999995
+ },
+ "VSixStaticRuleConstMed": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.142",
+  "value": 0.14159999999999995
+ },
+ "VSixStaticRuleConstP": {
+  "source": "results/v6_sensitivity/per_episode.csv",
+  "tex": "0.051",
+  "value": 0.05098474566367879
+ },
+ "VSixStaticSeedAExtHi": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.032",
+  "value": 0.03215000000000012
+ },
+ "VSixStaticSeedAExtLo": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.016",
+  "value": 0.01625000000000032
+ },
+ "VSixStaticSeedAExtMean": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.132",
+  "value": 0.13247646153846157
+ },
+ "VSixStaticSeedAExtMed": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.022",
+  "value": 0.022159999999999513
+ },
+ "VSixStaticSeedAMed": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "+0.04",
+  "value": 0.036079999999999224
+ },
+ "VSixStaticSeedBExtHi": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.053",
+  "value": 0.05334000000000039
+ },
+ "VSixStaticSeedBExtLo": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.082",
+  "value": -0.08212000000000064
+ },
+ "VSixStaticSeedBExtMean": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.243",
+  "value": 0.24328328205128208
+ },
+ "VSixStaticSeedBExtMed": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.047",
+  "value": -0.047219999999999374
+ },
+ "VSixStaticSeedBMed": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "\\ensuremath{-}0.05",
+  "value": -0.05110000000000081
+ },
+ "VSixStaticSeedCExtHi": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.095",
+  "value": -0.09527000000000019
+ },
+ "VSixStaticSeedCExtLo": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.147",
+  "value": -0.14666999999999986
+ },
+ "VSixStaticSeedCExtMean": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.149",
+  "value": -0.148822
+ },
+ "VSixStaticSeedCExtMed": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.118",
+  "value": -0.11779000000000028
+ },
+ "VSixStaticSeedCMed": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "\\ensuremath{-}0.10",
+  "value": -0.10322999999999993
+ },
+ "VSixStaticSeedDExtHi": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.026",
+  "value": -0.02593000000000023
+ },
+ "VSixStaticSeedDExtLo": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.095",
+  "value": -0.09512000000000054
+ },
+ "VSixStaticSeedDExtMean": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.272",
+  "value": 0.2719357948717948
+ },
+ "VSixStaticSeedDExtMed": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.052",
+  "value": -0.05231999999999992
+ },
+ "VSixStaticSeedDMed": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "\\ensuremath{-}0.06",
+  "value": -0.06441000000000052
+ },
+ "VSixStaticSeedEExtHi": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.091",
+  "value": 0.0907
+ },
+ "VSixStaticSeedEExtLo": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.072",
+  "value": -0.07197000000000031
+ },
+ "VSixStaticSeedEExtMean": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "+0.254",
+  "value": 0.2536893333333333
+ },
+ "VSixStaticSeedEExtMed": {
+  "source": "results/v6_compare_static/per_episode.csv; results/v6_sensitivity/per_episode.csv",
+  "tex": "\\ensuremath{-}0.048",
+  "value": -0.04764000000000035
+ },
+ "VSixStaticSeedEMed": {
+  "source": "results/v6_compare_static/per_episode.csv",
+  "tex": "\\ensuremath{-}0.02",
+  "value": -0.02143000000000006
  }
 }

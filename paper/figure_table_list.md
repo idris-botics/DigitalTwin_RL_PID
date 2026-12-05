@@ -34,6 +34,6 @@ Regenerate everything: `make -C paper all` (numbers -> correction -> tables -> f
 ## Rules applied
 One fixed colour, marker and line style per method; no titles inside figures; axes labelled with quantity; box plots show all points; captions state sample size, seed set and "simulation". Vector PDF plus 300 dpi PNG. Figures are sized for one (3.5 in) or two (7.2 in) columns.
 | Table correction | Policy minus best constant, static/changes/ood: as first computed against re-evaluated (corrected scoring, seeds 100000+) | `paper/correction.py` | `results/controller_comparison_v*`, `results/v2_rescore_*` | correction |
-| Table corrsens | v3 (re-evaluated) and v5 against the original constant, the extended constant and the scenario rule | `paper/correction.py` | `results/v2_sensitivity_v3`, `results/v5_sensitivity` | correction, v5 |
+| Table corrsens | v3 (re-evaluated), v5 and v6 against the original constant, the extended constant and the scenario rule | `paper/correction.py` | `results/v2_sensitivity_v3`, `results/v5_sensitivity`, `results/v6_sensitivity` | correction, v5, v6 |
 
 All earlier figures and tables that compare with the best constant use the original scoring and are superseded; they are kept for the record.

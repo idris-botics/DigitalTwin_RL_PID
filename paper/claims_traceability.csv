@@ -26,3 +26,7 @@ Re-evaluated static: v4 PPO and SAC worse than the constant; TD3 not distinguish
 v3 PPO keeps a small residual over the extended-search constant and does not beat the scenario rule,Results correction; Discussion,Table corrsens,paper/correction.py,results/v2_sensitivity_v3/per_episode.csv,mapped; pre-specified secondary (Holm)
 v5: retrained PPO is worse than the well-tuned constant (primary),Results v5; Abstract; Conclusion,Table corrsens,paper/correction.py,results/v5_sensitivity/per_episode.csv,mapped; pre-specified
 v5 policies improve the training reward but not the median scored return,Results v5,--,simulation/reward_gap_check.py,results/v5_reward_gap.md,mapped; POST HOC; validation seeds
+"v6: trained on the scored return, the validation-selected PPO is slightly better than the well-tuned constant (primary)",Results v6; Abstract; Conclusion,Table corrsens,paper/correction.py,results/v6_sensitivity/per_episode.csv,mapped; pre-specified
+v6 makes no adaptation claim: the scenario rule is not beaten by the median,Results v6; Discussion,Table corrsens,paper/correction.py,results/v6_sensitivity/per_episode.csv,mapped; pre-specified
+v6 static result is not shared by the unselected training seeds by the median,Results v6; Abstract; Limitations,--,simulation/seeds_vs_constant.py,results/v6_sensitivity/seeds_vs_ext.md,mapped; POST HOC
+Training on the scored return improved the static result over v5 on the same seeds,Results v6; Discussion,--,simulation/paired_policies.py,results/v6_sensitivity/v6_minus_v5.md,mapped; pre-specified secondary

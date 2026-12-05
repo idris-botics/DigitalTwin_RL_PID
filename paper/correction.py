@@ -1,8 +1,9 @@
-"""Numbers and tables for the scoring correction and experiment v5 (PRE-VALIDATION, simulation only).
+"""Numbers and tables for the scoring correction and experiments v5 and v6 (PRE-VALIDATION, simulation only).
 
 Reads only committed per-episode files and writes ``generated/numbers_corr.tex``, ``numbers_corr.json``, ``tab_correction.tex`` and
 ``tab_v5.tex``. The "as first computed" columns come from the original result folders (legacy scoring); the re-evaluation reads
-``results/v2_rescore_*`` and ``results/v2_sensitivity_v3``; v5 reads ``results/v5_compare_static`` and ``results/v5_sensitivity``.
+``results/v2_rescore_*`` and ``results/v2_sensitivity_v3``; v5 reads ``results/v5_compare_*`` and ``results/v5_sensitivity``; v6 reads
+``results/v6_compare_*``, ``results/v6_sensitivity`` and ``results/v6_ref_v5`` (the frozen v5 policy on the v6 test seeds).
 
     python paper/correction.py            # or: make -C paper all
 """
@@ -18,6 +19,8 @@ from analysis import GEN, REGIMES, RESULTS, ROOT, SETS, Comparison
 
 from simulation.compare_controllers import holm
 from simulation.holm_secondary import PAIRS, comparisons
+from simulation.paired_policies import differences, load
+from simulation.seeds_vs_constant import by_controller, seed_differences
 
 SETS.update({
     "r_v3": dict(dir="v2_rescore_v3", seeds="100000-100199", status="re-evaluation, pre-specified", algo="ppo"),
@@ -27,6 +30,9 @@ SETS.update({
     "v5_static": dict(dir="v5_compare_static", seeds="110000-110199", status="v5, pre-specified", algo="ppo"),
     "v5_changes": dict(dir="v5_compare_changes", seeds="110000-110199", status="v5, secondary", algo="ppo"),
     "v5_ood": dict(dir="v5_compare_ood", seeds="110000-110199", status="v5, secondary", algo="ppo"),
+    "v6_static": dict(dir="v6_compare_static", seeds="130000-130199", status="v6, pre-specified", algo="ppo"),
+    "v6_changes": dict(dir="v6_compare_changes", seeds="130000-130199", status="v6, secondary", algo="ppo"),
+    "v6_ood": dict(dir="v6_compare_ood", seeds="130000-130199", status="v6, secondary", algo="ppo"),
 })
 REG = {"static": "Static", "changes": "Changes", "ood": "Ood"}
 SEEDWORD = ["A", "B", "C", "D", "E"]
@@ -87,7 +93,7 @@ def sensitivity_macros(folder: str, pre: str) -> None:
     path = RESULTS / folder / "per_episode.csv"
     src = f"results/{folder}/per_episode.csv"
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
-    primary = ("static", "ppo", "best_constant_ext") if pre == "VFive" else None
+    primary = ("static", "ppo", "best_constant_ext") if pre in ("VFive", "VSix") else None
     fam = comparisons(rows, PAIRS)                                          # the Holm family of secondary_holm.md
     rest = [c for c in fam if (c["regime"], c["A"], c["B"]) != primary]
     adj = {(c["regime"], c["A"], c["B"]): p for c, p in zip(rest, holm([c["p"] for c in rest]))}
@@ -108,17 +114,42 @@ def sensitivity_macros(folder: str, pre: str) -> None:
                 add(f"{pre}{R}{tag}{g}", v, f"results/{folder}/constants.json", f"{v:.2f}")
 
 
-def v5_macros() -> None:
+def experiment_macros(tag: str, pre: str) -> None:
     for reg, R in REG.items():
-        c = Comparison("v5_" + reg)
-        src = f"results/v5_compare_{reg}/per_episode.csv"
+        c = Comparison(f"{tag}_{reg}")
+        src = f"results/{tag}_compare_{reg}/per_episode.csv"
         f = c.feasible(reg)
         ref = c.arr(reg, "best_constant")[f].mean()
         orc = c.arr(reg, "random_search")[f].mean() - ref
-        add(f"VFive{R}OrcPct", 100 * orc / abs(ref), src, f"{100 * orc / abs(ref):.0f}")
+        add(f"{pre}{R}OrcPct", 100 * orc / abs(ref), src, f"{100 * orc / abs(ref):.0f}")
         for i, n in enumerate(c.learned(reg)):
             v = c.summary(reg, n)["med"]
-            add(f"VFive{R}Seed{SEEDWORD[i]}Med", v, src, sgn(v))
+            add(f"{pre}{R}Seed{SEEDWORD[i]}Med", v, src, sgn(v))
+
+
+def v6_extra_macros() -> None:
+    """Primary-comparison means, every v6 seed against the extended constant (post hoc) and v6 minus v5 on the same seeds."""
+    sens = RESULTS / "v6_sensitivity" / "per_episode.csv"
+    rows = list(csv.DictReader(open(sens, encoding="utf-8")))
+    for reg, R in REG.items():
+        feas = [int(r["seed"]) for r in rows if r["regime"] == reg and r["controller"] == "ppo" and float(r["margin"]) >= 1.0]
+        ret = {n: {int(r["seed"]): float(r["ret"]) for r in rows if r["regime"] == reg and r["controller"] == n} for n in ("ppo", "best_constant_ext", "scenario_fit")}
+        for other, tag in (("best_constant_ext", "PpoExt"), ("scenario_fit", "PpoRule")):
+            v = sum(ret["ppo"][k] - ret[other][k] for k in feas) / len(feas)
+            add(f"VSix{R}{tag}Mean", v, "results/v6_sensitivity/per_episode.csv", sgn(v, 3))
+        src = f"results/v6_compare_{reg}/per_episode.csv; results/v6_sensitivity/per_episode.csv"
+        res = seed_differences(by_controller(RESULTS / f"v6_compare_{reg}" / "per_episode.csv", reg), by_controller(sens, reg), "best_constant_ext")
+        for i, c in enumerate(res):
+            name = f"VSix{R}Seed{SEEDWORD[i]}Ext"
+            triple(name, c["median"], c["lo"], c["hi"], src, 3)
+            add(name + "Mean", c["mean"], src, sgn(c["mean"], 3))
+    src = "results/v6_sensitivity/per_episode.csv; results/v6_ref_v5/per_episode.csv"
+    res = differences(load(RESULTS / "v6_sensitivity"), load(RESULTS / "v6_ref_v5"))
+    for c, h in zip(res, holm([c["p"] for c in res])):
+        name = "VSix" + REG[c["regime"]] + "MinusVFive"
+        triple(name, c["median"], c["lo"], c["hi"], src, 3)
+        add(name + "Mean", c["mean"], src, sgn(c["mean"], 3))
+        add(name + "Holm", h, src, p_tex(h))
 
 
 def artifact_macros() -> None:
@@ -154,9 +185,10 @@ def sensitivity_table() -> None:
              ("Extended $-$ original constant", "ExtConst"), ("Scenario rule $-$ original constant", "RuleConst")]
     L = [r"\begin{table*}[t]", r"\centering", r"\small",
          r"\caption{Simulation. Paired median return difference with $95\,\%$ bootstrap interval, feasible scenarios, against the stronger baselines: v3 PPO re-evaluated "
-         r"with corrected scoring (seeds 100000+) and v5 PPO on the wider plant randomisation (seeds 110000+). Baselines are derived on validation seeds only.}",
+         r"with corrected scoring (seeds 100000+), v5 PPO on the wider plant randomisation (seeds 110000+) and v6 PPO, which differs from v5 only in training on the "
+         r"scored return (seeds 130000+). Baselines are derived on validation seeds only; v5 and v6 share them.}",
          r"\label{tab:corrsens}", r"\begin{tabular}{llll}", r"\toprule", r"Comparison & static & changes & ood\\", r"\midrule"]
-    for pre, head in (("CorrSens", "v3, re-evaluated"), ("VFive", "v5")):
+    for pre, head in (("CorrSens", "v3, re-evaluated"), ("VFive", "v5"), ("VSix", "v6")):
         L.append(rf"\multicolumn{{4}}{{l}}{{\emph{{{head}}}}}\\")
         for label, tag in names:
             cells = [f"{macros[pre + REG[r] + tag + 'Med']['tex']} [{macros[pre + REG[r] + tag + 'Lo']['tex']}, {macros[pre + REG[r] + tag + 'Hi']['tex']}]" for r in REGIMES]
@@ -173,7 +205,11 @@ def main() -> int:
     rescore_macros()
     sensitivity_macros("v2_sensitivity_v3", "CorrSens")
     sensitivity_macros("v5_sensitivity", "VFive")
-    v5_macros()
+    sensitivity_macros("v6_sensitivity", "VSix")
+    sensitivity_macros("v6_ref_v5", "VRef")
+    experiment_macros("v5", "VFive")
+    experiment_macros("v6", "VSix")
+    v6_extra_macros()
     artifact_macros()
     correction_table()
     sensitivity_table()
