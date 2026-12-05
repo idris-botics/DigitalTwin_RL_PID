@@ -76,3 +76,17 @@ The header of `results/v2_sensitivity_v3/summary.md` says "post hoc": that is th
 - **Decision rules:** "learning helps beyond a well-tuned constant on this plant" only if that CI excludes zero in the positive direction and p < 0.05. Any wording about *adaptation* additionally requires beating the scenario-conditioned non-learned rule (same test).
 - **Secondary:** the other regimes; PPO minus the scenario rule; every training seed; the hindsight oracle (`compare_controllers.py`).
 - **No re-tuning** on 110000+. A negative result is reported as such.
+
+### Result of v5 (seeds 110000-110199, run once; training and evaluation at commit 4b336ae)
+
+**Primary:** validation-selected v5 PPO (`ppo_s4`) minus the extended-search constant, static, 187 feasible scenarios: median -0.139, 95 % CI [-0.202, -0.109], Wilcoxon p = 3.9e-18. **The policy is worse than the well-tuned constant. "Learning helps beyond a well-tuned constant on this plant" is not supported,** and so no adaptation wording is available either.
+
+**Secondary** (`results/v5_sensitivity/secondary_holm.md`, Holm over 11 comparisons; `results/v5_compare_*`):
+- PPO minus the extended constant: changes +0.029 [-0.226, +0.097] (median not distinguishable; the mean, -0.67, favours the constant), ood -0.030 [-0.131, -0.003].
+- PPO minus the scenario-conditioned rule: static -0.239 [-0.279, -0.202], changes -0.054 [-0.133, +0.014], ood -0.212 [-0.240, -0.172].
+- Every training seed is below `best_constant` (original budget) in static and ood by the median; in changes every seed is above it, but that constant is poorly tuned there (extended minus original: +0.61 [+0.37, +0.98]).
+- Hindsight oracle headroom over `best_constant`: static 17.6 %, changes 30.9 %, ood 21.8 % of |return| (a bound for constant tuning per scenario only).
+
+**Post hoc, validation seeds only** (`simulation/reward_gap_check.py`, `results/v5_reward_gap.md`): in static and changes, all five policies beat "zero action" (= the reference constant) on average under the *training* reward (which adds the in-band term, `w_band: 1.0`) and all five are worse than it, by the median, under the evaluation return (in `changes` their means are slightly better, so the picture there is mixed). Training did optimise something; it was not the quantity scored. v3 and v4 trained with the same extra term. This is an explanation to test, not a result: a run that trains on the evaluation reward would need its own pre-specification and unused test seeds. Nothing was re-run on 110000+.
+
+The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording of the script; this run was pre-specified.
