@@ -14,8 +14,8 @@ Conventions (must match the browser page and the trainer exactly):
   * Friction: viscous B_joint*omega_out and smooth Coulomb tau_c*tanh(omega_out/omega_eps); the smooth sign
     avoids a discontinuity that would upset fixed-step RK4.
 
-Not implemented (TODO, deliberately OFF everywhere): gearbox backlash (dead zone) and torsional
-compliance. They have no parameters in the YAML yet; add them with tests when sim-to-real work needs them.
+Gearbox backlash is not part of this class: it is an opt-in play between gear train and joint in
+models/gearbox.py (`gearbox.backlash_deg`, 0 by default). Not implemented (TODO): torsional compliance.
 """
 
 from __future__ import annotations

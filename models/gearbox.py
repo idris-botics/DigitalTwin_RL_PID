@@ -1,9 +1,9 @@
-"""Phase 5: ideal fixed-ratio gearbox.
+"""Phase 5: fixed-ratio gearbox, ideal by default.
 
-No compliance/backlash modeled (master prompt \xa77: "start simple, no
-gearbox compliance/backlash unless it becomes necessary"). Efficiency only
-matters when reflecting an output-side load torque back to the motor shaft;
-it has no effect while tau_out = 0 (this build's bare-shaft scope).
+By default there is no backlash or compliance (master prompt section 7: "start simple") and efficiency only
+matters when reflecting an output-side load torque back to the motor shaft; it has no effect while
+tau_out = 0 (this build's bare-shaft scope). Version 2 adds two opt-in effects, both off by default:
+direction-dependent efficiency and a kinematic backlash (`Backlash`). Torsional compliance is not modelled.
 """
 
 import math
@@ -21,7 +21,7 @@ class GearboxParams:
 
 
 class Gearbox:
-    """Ideal fixed-ratio gearbox (no backlash or compliance)."""
+    """Fixed-ratio gearbox without compliance; backlash, if configured, is applied separately by `Backlash`."""
     def __init__(self, params: GearboxParams):
         self.p = params
 
