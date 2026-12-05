@@ -90,3 +90,14 @@ The header of `results/v2_sensitivity_v3/summary.md` says "post hoc": that is th
 **Post hoc, validation seeds only** (`simulation/reward_gap_check.py`, `results/v5_reward_gap.md`): in static and changes, all five policies beat "zero action" (= the reference constant) on average under the *training* reward (which adds the in-band term, `w_band: 1.0`) and all five are worse than it, by the median, under the evaluation return (in `changes` their means are slightly better, so the picture there is mixed). Training did optimise something; it was not the quantity scored. v3 and v4 trained with the same extra term. This is an explanation to test, not a result: a run that trains on the evaluation reward would need its own pre-specification and unused test seeds. Nothing was re-run on 110000+.
 
 The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording of the script; this run was pre-specified.
+
+## Pre-specification of experiment v6 (written and committed before its training and before seeds 130000+ were run)
+
+- **Why, and how to read it:** the post-hoc check on v5 (`results/v5_reward_gap.md`, validation seeds) suggested that the policies optimised the in-band training term and not the scored return. v6 tests that. It is a further experiment on the same question, motivated by results already seen, and is to be read as such; v5's negative result stands whatever v6 shows.
+- **One change against v5:** training uses the scored reward (`w_band: 0`, `rl/ppo_v6.yaml`). Plant (`spanning`), reference gains, hyperparameters, 5 seeds, 400k decisions, checkpoint selection on validation seeds 40000-40029 and the choice of the reported seed per regime on 40000-40039 are as in v5.
+- **Baselines:** the extended-search constant and the scenario-conditioned rule are the cached v5 ones (derived on validation seeds only).
+- **Test seeds:** 130000-130199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v6 PPO minus the extended-search constant, `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rules:** "learning helps beyond a well-tuned constant on this plant" only if that CI excludes zero in the positive direction and p < 0.05. Wording about *adaptation* additionally requires beating the scenario-conditioned rule by the same test.
+- **Secondary (Holm within each results set):** the other regimes; v6 PPO minus the scenario rule; every training seed and the hindsight oracle (`compare_controllers.py`); the validation-selected v6 policy minus the validation-selected v5 policy on the same seeds (`simulation/paired_policies.py`), which measures the effect of the training reward.
+- **No re-tuning** on 130000+. A negative result is reported as such.
