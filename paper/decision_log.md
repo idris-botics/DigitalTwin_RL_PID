@@ -42,3 +42,14 @@ A review found that the original `best_constant` baseline (Ki = 0.0113) was snap
 - **Primary:** validation-selected v3 PPO minus `best_constant` (original search budget), `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
 - **Decision rule:** the claim that the residual PPO beats a validation-tuned constant is kept only if that CI excludes zero in the positive direction and p < 0.05; otherwise it is withdrawn.
 - **Secondary (Holm within each results set):** the other regimes and controllers; v4 PPO, SAC, TD3; and, from `constant_sensitivity.py` on the same test seeds, v3 PPO minus the extended-search constant and minus the scenario-conditioned rule, and each of those minus `best_constant`.
+
+## Pre-specification of experiment v5 (written and committed before its training and before seeds 110000+ were run)
+
+- **Question:** with corrected scoring and a plant randomisation that spans the open motor constants (`plant=spanning`, docs/V2_PLAN.md P1, P2), does a residual PPO beat a *generously tuned* constant, and does it beat a non-learned scenario rule?
+- **Reference and baselines:** all derived on validation seeds 40000-40039 under the same environment. The residual reference is the extended-search constant of the `static` regime (Kp 27.28, Ki 0, Kd 1.085; `results/v5/residual_base.json`).
+- **Training:** `rl/ppo_v5.yaml`, PPO with the v3 hyperparameters, 5 seeds, 400k decisions; checkpoints selected on validation seeds 40000-40029; the reported seed is the one with the best validation return, per regime, as before.
+- **Test seeds:** 110000-110199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v5 PPO minus the extended-search constant, `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rules:** "learning helps beyond a well-tuned constant on this plant" only if that CI excludes zero in the positive direction and p < 0.05. Any wording about *adaptation* additionally requires beating the scenario-conditioned non-learned rule (same test).
+- **Secondary:** the other regimes; PPO minus the scenario rule; every training seed; the hindsight oracle (`compare_controllers.py`).
+- **No re-tuning** on 110000+. A negative result is reported as such.
