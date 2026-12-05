@@ -2,6 +2,9 @@
 
 ## Unreleased (version 2, see docs/V2_PLAN.md)
 
+- **Opt-in controller and plant features** (default off, `docs/v2_control.md`): model feedforward, trapezoidal reference, derivative on
+  measurement, bumpless Ki, direction-dependent gearbox efficiency, kinematic backlash. The pre-specified evaluation found feedforward plus
+  trajectory *worse* than a well-tuned PID when the model is as uncertain as today's datasheet; it matches PID once the model is within about 10 %.
 - **Scoring corrections in the RL environment and comparison** (S1-S4): a zero action no longer snaps a small Ki to 0 (the `best_constant`
   baseline was losing a constant 0.3248 return per episode to this); the gain-change penalty is finite at Ki = 0; re-tuned baselines are charged
   like the learned policy; overshoot follows the step direction; the feasibility filter uses the scenario's plant; episode metrics refer to the
