@@ -7,6 +7,7 @@
   like the learned policy; overshoot follows the step direction; the feasibility filter uses the scenario's plant; episode metrics refer to the
   step since the last target change. `--scoring legacy` reproduces the v2-v4 numbers.
 - Manuscript plant equation no longer counts the load inertia twice; the hindsight oracle is described as a bound for constant tuning only.
+- **Re-evaluation under corrected scoring (frozen v3/v4 policies, fresh seeds 100000-100199): the version 1 headline RL claim is withdrawn.** v3 PPO minus the best constant, static: +0.20 [-0.03, +0.35] (first reported +0.61). v4 PPO and SAC are worse than the constant; TD3 is not distinguishable. See `paper/decision_log.md`.
 
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
 
