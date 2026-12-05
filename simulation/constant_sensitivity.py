@@ -32,12 +32,14 @@ import numpy as np  # noqa: E402
 
 from simulation import rawlog  # noqa: E402
 from simulation.compare_controllers import (  # noqa: E402
+    SCORING_PROFILES,
     VAL_SEED0,
     bootstrap_ci,
     load_ppo,
     make_env,
     run_episode,
     select_best_constant,
+    set_scoring,
     wilcoxon_p,
 )
 
@@ -179,7 +181,7 @@ def run_regimes(a) -> int:
         (out / f"constants_{reg}.json").write_text(json.dumps(consts, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"  {reg}: evaluated {len(seeds)} test scenarios", flush=True)
     (out / "run_args.json").write_text(json.dumps(dict(policy_dir=pathlib.Path(a.policy_dir).name, which=a.which, test_seed0=a.test_seed0, n=a.n, n_val=a.n_val,
-                                                       random_candidates=a.random_candidates, nm_evals=a.nm_evals, fit_evals=a.fit_evals, pooled=a.pooled), indent=1) + "\n",
+                                                       random_candidates=a.random_candidates, nm_evals=a.nm_evals, fit_evals=a.fit_evals, pooled=a.pooled, scoring=a.scoring), indent=1) + "\n",
                                        encoding="utf-8", newline="\n")
     return 0
 
@@ -265,7 +267,9 @@ def main(argv=None) -> int:
     ap.add_argument("--cache-dir", default=str(CACHE_DIR), help="where ext_constants.json and scenario_fit_<regime>.json are cached")
     ap.add_argument("--summarize", action="store_true")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--scoring", default="corrected", choices=list(SCORING_PROFILES), help="legacy reproduces results/constant_sensitivity_v*_80k")
     a = ap.parse_args(argv)
+    set_scoring(a.scoring)
     return summarize(a) if a.summarize else run_regimes(a)
 
 

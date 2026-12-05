@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (version 2, see docs/V2_PLAN.md)
+
+- **Scoring corrections in the RL environment and comparison** (S1-S4): a zero action no longer snaps a small Ki to 0 (the `best_constant`
+  baseline was losing a constant 0.3248 return per episode to this); the gain-change penalty is finite at Ki = 0; re-tuned baselines are charged
+  like the learned policy; overshoot follows the step direction; the feasibility filter uses the scenario's plant; episode metrics refer to the
+  step since the last target change. `--scoring legacy` reproduces the v2-v4 numbers.
+- Manuscript plant equation no longer counts the load inertia twice; the hindsight oracle is described as a bound for constant tuning only.
+
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
 
 ## Group 4-5 (RL environment, comparison, PyBullet interface)

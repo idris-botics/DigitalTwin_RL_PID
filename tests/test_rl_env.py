@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("gymnasium")
 
-from environments.rl_pid_env import RL_PID_Env  # noqa: E402
+from environments.rl_pid_env import CORRECTED_SCORING, LEGACY_SCORING, RL_PID_Env  # noqa: E402
 from models.factory import build_twin_from_config  # noqa: E402
 from models.joint import Joint, JointParams  # noqa: E402
 
@@ -268,3 +268,118 @@ def test_domain_randomisation_stays_inside_the_documented_ranges():
     fixed = RL_PID_Env(randomize=False)
     fixed.reset(seed=0)
     assert fixed.twin.motor.p.R == fixed.cfg["base_motor"]["derived"]["method_c"]["R_ohm"]
+
+
+# ------------------------------------------------------------------ corrected scoring (docs/V2_PLAN.md S1-S4)
+def _fixed_gain_return(scoring, gains, **ctx):
+    env = RL_PID_Env(randomize=False, fixed_context=dict(FIXED, **ctx))
+    env.scoring = dict(scoring)
+    env.reset(seed=0)
+    env.set_initial_gains(gains)
+    total, done, gain_pen = 0.0, False, 0.0
+    while not done:
+        _, r, term, trunc, info = env.step(np.zeros(3, np.float32))
+        total += r
+        gain_pen += info["reward_breakdown"]["gain_change"]
+        done = term or trunc
+    return total, gain_pen, env.gains.copy()
+
+
+def test_a_zero_action_never_changes_or_charges_fixed_gains():
+    g = [18.94, 0.0113, 1.3166]                                   # the v3 best constant: Ki below ki_seed
+    _, pen, after = _fixed_gain_return(CORRECTED_SCORING, g)
+    assert pen == 0.0 and np.allclose(after, g)
+
+
+def test_legacy_scoring_keeps_the_ki_snap_artifact_and_its_size():
+    g = [18.94, 0.0113, 1.3166]
+    ret, pen, after = _fixed_gain_return(LEGACY_SCORING, g)
+    assert after[1] == 0.0 and pen == pytest.approx(-0.02 * (math.log(0.0113) - math.log(1e-9)))
+    ret0, pen0, _ = _fixed_gain_return(LEGACY_SCORING, [18.94, 0.0, 1.3166])
+    assert pen0 == 0.0 and ret0 - ret == pytest.approx(-pen, abs=1e-3)      # same physics: the whole difference was the penalty
+
+
+def test_switching_ki_off_has_a_small_finite_price_when_corrected():
+    env = RL_PID_Env(randomize=False, fixed_context=FIXED, action_mode="residual")
+    env.reset(seed=0)
+    _, _, _, _, a = env.step(np.array([0.0, 1.0, 0.0], np.float32))        # Ki 0 -> ki_add
+    ki = env.e["residual"]["ki_add"]
+    off = env.scoring["ki_log_offset"]
+    assert a["reward_breakdown"]["gain_change"] == pytest.approx(-env.e["reward"]["w_gain_change"] * math.log((ki + off) / off))
+
+
+@pytest.mark.parametrize("scoring,charged", [(CORRECTED_SCORING, True), (LEGACY_SCORING, False)])
+def test_gains_changed_between_decisions_are_charged_only_when_corrected(scoring, charged):
+    env = env_fixed()
+    env.scoring = dict(scoring)
+    env.reset(seed=0)
+    env.step(np.zeros(3, np.float32))
+    env.gains = env.gains * np.array([2.0, 1.0, 2.0])                       # what a re-tuning baseline does
+    env._apply_gains(env.gains)
+    pen = env.step(np.zeros(3, np.float32))[4]["reward_breakdown"]["gain_change"]
+    assert (pen == pytest.approx(-0.02 * 2 * math.log(2.0))) if charged else (pen == 0.0)
+
+
+def test_overshoot_follows_the_step_direction_after_a_downward_target_change():
+    class _Stub:
+        def uniform(self, a, b):
+            return 30.0
+
+    def run_stubbed(scoring):
+        env = env_fixed()
+        env.scoring = dict(scoring)
+        env.reset(seed=0)
+        for _ in range(40):
+            env.step(np.zeros(3, np.float32))
+        env.target_change_at = env.i
+        env._np_random = _Stub()
+        pens = [env.step(np.zeros(3, np.float32))[4]["reward_breakdown"]["overshoot"] for _ in range(60)]
+        return env, np.array(pens)
+
+    new, p_new = run_stubbed(CORRECTED_SCORING)
+    old, p_old = run_stubbed(LEGACY_SCORING)
+    assert p_old[0] < -1.0                                                   # legacy: still at 90 deg right after the change = "overshoot"
+    assert p_new[0] == 0.0 and p_new.sum() > -0.5                            # corrected: only travel beyond 30 deg counts
+    m = new.episode_metrics()
+    assert m["overshoot_pct"] < 20.0 and old.episode_metrics()["overshoot_pct"] > 100.0
+
+
+def test_static_episodes_score_identically_for_overshoot_and_metrics():
+    a = _fixed_gain_return(CORRECTED_SCORING, [45.0, 0.0, 0.1])[0]
+    b = _fixed_gain_return(LEGACY_SCORING, [45.0, 0.0, 0.1])[0]
+    assert a == b                                                            # no Ki, no target change: nothing to correct
+
+
+def test_feasibility_filter_uses_the_scenario_plant_when_corrected():
+    from simulation.compare_controllers import _margin, make_env, set_scoring
+    from models.feasibility import feasibility
+
+    try:
+        diff = 0
+        for name in ("corrected", "legacy"):
+            set_scoring(name)
+            env = make_env("static")
+            for s in range(60000, 60030):
+                env.reset(seed=s)
+                c = env.ctx
+                nom = feasibility(env.cfg, c["mass"], c["length"], c["target"], gravity=c["gravity"], v_pct=c["vpct"])["margin_path"]
+                got = _margin(env, c["mass"], c["target"])
+                if name == "legacy":
+                    assert got == nom or (math.isinf(got) and not math.isfinite(nom))
+                elif math.isfinite(nom):
+                    diff += abs(got - nom) > 1e-6
+        assert diff > 5
+    finally:
+        set_scoring("corrected")
+
+
+@pytest.mark.parametrize("seed,ret", [(60000, -3.53933), (60001, -10.1502), (60002, -4.8931)])
+def test_legacy_profile_reproduces_the_committed_v3_confirmatory_rows(seed, ret):
+    from simulation.compare_controllers import make_env, run_episode, set_scoring
+
+    try:
+        set_scoring("legacy")
+        got = run_episode(make_env("static"), seed, gains=[18.936237143589413, 0.011285805844833744, 1.3165664262384769])["ret"]
+        assert got == pytest.approx(ret, rel=1e-4)
+    finally:
+        set_scoring("corrected")

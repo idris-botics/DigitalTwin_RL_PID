@@ -8,6 +8,9 @@ common:
     action_mode: multiplicative
     n_stack: 1
     change_prob: {payload: 0.3, target: 0.3}     # mid-episode changes seen during training
+    rl_env_overrides:
+      # v2-v4 were trained with the pre-correction scoring (docs/V2_PLAN.md S1-S4); kept so a retraining reproduces them
+      scoring: {ki_snap: always, ki_log_offset: 0.0, overshoot: above_target, charge_external_changes: false, feasibility_plant: nominal, segment_metrics: false}
 ppo:
   policy: MlpPolicy
   net_arch: [64, 64]

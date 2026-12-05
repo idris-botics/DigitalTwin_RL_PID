@@ -1,10 +1,10 @@
 \section{Problem Formulation}\label{sec:problem}
 \paragraph*{Plant (the digital twin).} A brushed DC motor with armature resistance $R$, torque and back-EMF constants $K_t=K_e=K$ (ideal motor), rotor inertia $J_m$ and viscous friction $B_m$ drives a gearbox of ratio $N=180$ and efficiency $\eta$ and a revolute joint with a thin-rod arm and a point-mass payload. Armature inductance is neglected in the base twin ($L=0$). With motor speed $\omega_m$ and joint angle $\theta$,
 \begin{align}
-V &= R\,i + K\,\omega_m, \qquad J_m^{\mathrm{tot}}\,\dot\omega_m = K\,i - B_m\,\omega_m - \tau_{\mathrm{load}}/(N\eta),\label{eq:plant}\\
-\tau_{\mathrm{load}} &= J_{\mathrm{out}}\ddot\theta + m g\,\ell\,\sin\theta + \tau_{\mathrm{fric}},
+V &= R\,i + K\,\omega_m, \qquad (J_m + J_{\mathrm{out}}/N^2)\,\dot\omega_m = K\,i - B_m\,\omega_m - \tau_{\mathrm{load}}/(N\eta),\label{eq:plant}\\
+\tau_{\mathrm{load}} &= m g\,\ell\,\sin\theta + \tau_{\mathrm{fric}},
 \end{align}
-with $\theta=0$ hanging, $J_m^{\mathrm{tot}}$ including the payload inertia reflected through the gearbox, and a joint friction term that is zero by default. The supply is \SI{12}{V}; the encoder resolves \num{9360} counts per output revolution; the loop runs at \SI{1}{kHz}. Parameters come from a datasheet with documented gaps and a stated inconsistency between the no-load speed and the stall torque, so all parameters carry a provenance tag and the twin is called preliminary.
+with $\theta=0$ hanging, $J_{\mathrm{out}}$ the load inertia about the output shaft (reflected to the motor as $J_{\mathrm{out}}/N^2$), and a joint friction term that is zero by default. The supply is \SI{12}{V}; the encoder resolves \num{9360} counts per output revolution; the loop runs at \SI{1}{kHz}. Parameters come from a datasheet with documented gaps and a stated inconsistency between the no-load speed and the stall torque, so all parameters carry a provenance tag and the twin is called preliminary.
 
 \paragraph*{Controller.} A PID position controller with output saturation at the supply voltage, conditional anti-windup and a filtered derivative acts on the encoder error. Gains $(K_p,K_i,K_d)$ are the quantity to be chosen.
 

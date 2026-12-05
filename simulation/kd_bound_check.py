@@ -24,12 +24,14 @@ import numpy as np  # noqa: E402
 
 from simulation import rawlog  # noqa: E402
 from simulation.compare_controllers import (  # noqa: E402
+    SCORING_PROFILES,
     VAL_SEED0,
     bootstrap_ci,
     load_ppo,
     make_env,
     run_episode,
     select_best_constant,
+    set_scoring,
     wilcoxon_p,
 )
 from simulation.constant_sensitivity import REGIMES, ext_constant, row, write_rows  # noqa: E402
@@ -129,7 +131,9 @@ def main(argv=None) -> int:
     ap.add_argument("--const-rounds", type=int, default=2)
     ap.add_argument("--summarize", action="store_true")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--scoring", default="corrected", choices=list(SCORING_PROFILES), help="legacy reproduces results/kd_bound_check_v3_90k")
     a = ap.parse_args(argv)
+    set_scoring(a.scoring)
     return summarize(a) if a.summarize else run(a)
 
 

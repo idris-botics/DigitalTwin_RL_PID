@@ -10,8 +10,9 @@ Controllers (every one runs in the SAME RL_PID_Env scenario for a given seed: sa
     zn             Ziegler-Nichols gains from the linear model of the nominal plant for that load (clipped to the env bounds)
     bandit         the one-shot context -> gains MLP (autotune_360/autotune_policy_360.json), gains fixed for the episode
     bandit_retune  the same MLP, re-queried whenever the payload or target changes mid-episode (the fair non-RL baseline for ``changes``)
-    random_search  ORACLE UPPER BOUND, chosen with hindsight on the test scenario (not deployable): the best of N random log-uniform gain sets,
-                   a Ki = 0 grid over Kp x Kd, the Tuned preset, the bandit's gains and the best constant
+    random_search  HINDSIGHT ORACLE, chosen on the test scenario itself (not deployable): the best CONSTANT gain set out of N random log-uniform
+                   sets, a Ki = 0 grid over Kp x Kd, the Tuned preset, the bandit's gains and the best constant. It bounds scenario-aware
+                   constant tuning over those candidates; it is not a bound for gains that change within an episode
     ppo            step-wise adaptation policies from rl/train_ppo.py (``--policy-dir``); one per training seed. The reported PPO is the
                    seed with the best mean return on the VALIDATION seeds; seed mean and spread are reported too
 
@@ -42,7 +43,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
-from environments.rl_pid_env import RL_PID_Env  # noqa: E402
+from environments.rl_pid_env import CORRECTED_SCORING, LEGACY_SCORING, RL_PID_Env  # noqa: E402
 from models.feasibility import feasibility  # noqa: E402
 from simulation import rawlog  # noqa: E402
 
@@ -56,11 +57,21 @@ REGIMES = {
     "ood": dict(change_prob={"payload": 0.0, "target": 0.0}, widen=1.5, delay_mult=2),
 }
 BASELINES = ["tuned", "legacy", "best_constant", "zn", "bandit", "bandit_retune", "random_search"]
+SCORING_PROFILES = {"corrected": CORRECTED_SCORING, "legacy": LEGACY_SCORING}
+_scoring = "corrected"
+
+
+def set_scoring(name: str) -> None:
+    """Choose how every environment built by ``make_env`` from now on is scored (``legacy`` reproduces the v2-v4 runs)."""
+    global _scoring
+    if name not in SCORING_PROFILES:
+        raise ValueError(f"unknown scoring profile {name!r}")
+    _scoring = name
 
 
 def make_env(regime: str, overrides: dict | None = None, **kw) -> RL_PID_Env:
     """Evaluation env for a regime. ``overrides`` are a policy's training-time ``rl_env`` overrides (e.g. a smaller residual range) EXCEPT the
-    reward: every policy is scored with the default reward so returns are comparable."""
+    reward and the scoring behaviour: every policy is scored with the default reward and the profile chosen by ``set_scoring``."""
     r = REGIMES[regime]
     cfg = None
     if overrides:
@@ -68,10 +79,11 @@ def make_env(regime: str, overrides: dict | None = None, **kw) -> RL_PID_Env:
 
         cfg = load_base_config()
         for k, v in overrides.items():
-            if k == "reward":
+            if k in ("reward", "scoring"):
                 continue
             cfg["rl_env"][k].update(v) if isinstance(v, dict) else cfg["rl_env"].__setitem__(k, v)
     env = RL_PID_Env(cfg, change_prob=r["change_prob"], **kw)
+    env.scoring = dict(SCORING_PROFILES[_scoring])
     if r["widen"] != 1.0:
         for v in env._ranges.values():
             if v["kind"] in ("uniform", "log"):
@@ -113,7 +125,8 @@ def zn_gains(env: RL_PID_Env):
 
 def _margin(env: RL_PID_Env, mass: float, target: float) -> float:
     c = env.ctx
-    m = feasibility(env.cfg, mass, c["length"], target, gravity=c["gravity"], v_pct=c["vpct"])["margin_path"]
+    cfg = env.plant_cfg if env.scoring["feasibility_plant"] == "scenario" else env.cfg
+    m = feasibility(cfg, mass, c["length"], target, gravity=c["gravity"], v_pct=c["vpct"])["margin_path"]
     return float("inf") if not math.isfinite(m) else float(m)
 
 
@@ -127,8 +140,7 @@ def run_episode(env: RL_PID_Env, seed: int, gains=None, policy=None, retune=None
     if callable(gains):
         gains = gains(env)
     if gains is not None:
-        env.gains = np.clip(np.asarray(gains, float), [env.lo[0], 0.0, env.lo[2]], env.hi)
-        env._apply_gains(env.gains)
+        env.set_initial_gains(gains)
     ret, done, last, min_margin = 0.0, False, {}, margin0
     seen = (ctx0["mass"], ctx0["target"])
     while not done:
@@ -277,9 +289,11 @@ def main(argv=None) -> int:
                     help="how to describe the analysis: exploratory when the design was chosen after seeing results on these seeds; confirmatory for fresh seeds")
     ap.add_argument("--regimes", nargs="*", default=list(REGIMES))
     ap.add_argument("--out-dir", default=str(ROOT / "results" / "controller_comparison"))
+    ap.add_argument("--scoring", default="corrected", choices=list(SCORING_PROFILES), help="legacy reproduces the v2-v4 runs (docs/V2_PLAN.md)")
     a = ap.parse_args(argv)
     if a.rerender:
         return rerender(a.rerender, None if a.label == "pre-specified" else a.label)
+    set_scoring(a.scoring)
     out = pathlib.Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     bandit = Bandit()
@@ -349,7 +363,7 @@ def main(argv=None) -> int:
         extra["policy_training_software"] = {n: p["meta"].get("software", {}) for n, p in ppo.items()}
     rawlog.write_manifest(out, script="simulation/compare_controllers.py",
                           args=dict(n=a.n, n_val=a.n_val, which=a.which, oracle_candidates=a.oracle_candidates, const_candidates=a.const_candidates, label=a.label, test_seed0=a.test_seed0,
-                                    regimes=a.regimes, policy_dir=pathlib.Path(a.policy_dir).name if a.policy_dir else None),
+                                    regimes=a.regimes, scoring=a.scoring, policy_dir=pathlib.Path(a.policy_dir).name if a.policy_dir else None),
                           seeds=[vseeds[0], vseeds[-1], seeds[0], seeds[-1]],
                           files=[out / "per_episode.csv", out / "summary.md", out / "selection.json"], extra=extra, name="comparison_manifest.json")
     print(md.encode("ascii", "replace").decode())
@@ -365,7 +379,7 @@ def report(results, seeds, ppo, selection, a, algo: str = "PPO") -> str:
          f"(seeds {VAL_SEED0}..{VAL_SEED0 + a.n_val - 1}) were used to choose `best_constant` and the reported PPO seed; neither set was used in training. "
          "Every controller sees the same plant, payload, target, delay and noise for a given seed. `return` is the environment reward (higher is better).",
          f"`random_search` is an ORACLE (best of {a.oracle_candidates} random sets + a 20-point Ki = 0 grid + Tuned + bandit + best_constant per scenario, chosen with "
-         "hindsight): an upper bound for any adaptive tuner of this kind, not a deployable controller. Primary metric: episode return (success rate is descriptive).", "",
+         "hindsight): a bound for scenario-aware constant tuning over those candidates, not a deployable controller. Primary metric: episode return (success rate is descriptive).", "",
          f"**Analysis status: {a.label}.** " + {"pre-specified": "", "exploratory": "The policy design under test was chosen after seeing results on an earlier test set that overlaps these seeds, so this set is exploratory, not confirmatory. ",
                                                 "confirmatory": "These seeds were not used to train, select or tune anything; they confirm (or not) a design fixed earlier. Nothing may be re-tuned on them. "}[a.label] +
          "One primary comparison: validation-selected PPO minus `best_constant`, `static` regime, feasible scenarios, "
@@ -420,7 +434,7 @@ def report(results, seeds, ppo, selection, a, algo: str = "PPO") -> str:
                 primary = (float(np.median(t["d"])), t["lo"], t["hi"], t["p"], sel["ppo_selected"], len(r))
         orc = np.array([r["ret"] for r, f in zip(res["random_search"], feas) if f])
         L += ["", f"Oracle headroom over best_constant (feasible): mean return {orc.mean() - ref.mean():+.3f} ({100 * (orc.mean() - ref.mean()) / abs(ref.mean()):.1f} % of |best_constant return|); "
-              "this is the ceiling for any adaptive tuner on this scenario set."]
+              "this is what choosing the best constant gain set per scenario in hindsight would add (gains that change within an episode are not bounded by it)."]
         if "ppo" in res:
             def cap(n):
                 rr = np.array([x["ret"] for x, f in zip(res[n], feas) if f])
