@@ -27,3 +27,18 @@ Known departures from the paper-preparation prompt: no formal pre-registration f
 - Kd-bound check added as a supplement item (ledger L14): the extended-constant search is repeated with the Kd upper bound raised from 2 to 4 (constants only; the learned policy keeps its training environment), constants derived on validation seeds, evaluated once on a fresh range 90000-90099. It reports whether the constants move off the bound and whether the policy minus extended-constant difference changes. Nothing is re-tuned on seeds 50000+, 60000+, 70000+ or 80000+; no training seeds are added; related work is not extended.
 - Wording fixed: most of the policy's gain over the original constant is a better constant; a small residual remains in static and ood (about 1.8 % and 0.6 % of |return|) and is not attributed to adaptation. Wilcoxon 1945, the Lawrence et al. journal details and the Tobin IROS acceptance stay in `unverified_refs.md` and are not marked verified. LaTeX is not compiled here: see `static_check_report.md`.
 
+
+## Correction: scoring defect found 2026-12-05 (docs/V2_PLAN.md)
+
+A review found that the original `best_constant` baseline (Ki = 0.0113) was snapped to Ki = 0 by a zero action and charged a gain-change penalty of 0.3248 return in every episode, with identical physics; the learned policies use Ki = 0 and never paid it. Three smaller scoring defects were found with it (S2-S4). All v2-v4 numbers above were produced with this scoring (now `--scoring legacy`).
+
+**What is already known before the re-evaluation:** subtracting the constant shift from the committed per-episode files gives, for the v3 primary comparison on seeds 60000+, median +0.29, 95 % CI [-0.04, +0.43] (reported: +0.61). So the expectation is a smaller and possibly null effect.
+
+### Pre-specification of the re-evaluation (written and committed before seeds 100000+ were run)
+
+- **Frozen:** the committed selected policies of v3 and v4 (PPO, SAC, TD3), the plant randomisation of those experiments (`plant` unchanged), every baseline procedure and search budget. They were trained and their checkpoints chosen under the legacy scoring; nothing is retrained or reselected, except that the reported training seed and all constant and rule baselines are chosen on validation seeds 40000-40039 under the corrected scoring.
+- **Scoring:** corrected.
+- **Test seeds:** 100000-100199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v3 PPO minus `best_constant` (original search budget), `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rule:** the claim that the residual PPO beats a validation-tuned constant is kept only if that CI excludes zero in the positive direction and p < 0.05; otherwise it is withdrawn.
+- **Secondary (Holm within each results set):** the other regimes and controllers; v4 PPO, SAC, TD3; and, from `constant_sensitivity.py` on the same test seeds, v3 PPO minus the extended-search constant and minus the scenario-conditioned rule, and each of those minus `best_constant`.
