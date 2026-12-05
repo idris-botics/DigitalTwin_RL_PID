@@ -42,3 +42,26 @@ A review found that the original `best_constant` baseline (Ki = 0.0113) was snap
 - **Primary:** validation-selected v3 PPO minus `best_constant` (original search budget), `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
 - **Decision rule:** the claim that the residual PPO beats a validation-tuned constant is kept only if that CI excludes zero in the positive direction and p < 0.05; otherwise it is withdrawn.
 - **Secondary (Holm within each results set):** the other regimes and controllers; v4 PPO, SAC, TD3; and, from `constant_sensitivity.py` on the same test seeds, v3 PPO minus the extended-search constant and minus the scenario-conditioned rule, and each of those minus `best_constant`.
+
+### Result of the re-evaluation (seeds 100000-100199, run once; commit 31c095b)
+
+**Primary:** validation-selected v3 PPO (`ppo_s1`) minus `best_constant`, static, 176 feasible scenarios: median +0.204, 95 % CI [-0.026, +0.350], Wilcoxon p = 4.2e-07. The CI includes zero, so **by the pre-specified rule the claim that the residual PPO beats a validation-tuned constant is withdrawn.** The rank test and the mean difference (+0.50 [+0.35, +0.67]) still favour the policy; the rule required both the median CI and the test.
+
+| v3/v4 static primary, policy minus `best_constant` | as first reported (legacy scoring) | re-evaluated (corrected scoring, seeds 100000+) |
+|---|---|---|
+| v3 PPO | +0.610 [+0.286, +0.752] (seeds 60000+) | +0.204 [-0.026, +0.350] (not distinguishable) |
+| v4 PPO | +0.352 [+0.343, +0.359] (seeds 70000+) | -0.203 [-0.237, -0.158] (worse) |
+| v4 SAC | +0.253 [+0.120, +0.315] (mixed) | -0.132 [-0.329, -0.022] (worse) |
+| v4 TD3 | -0.170 [-0.285, +0.089] (not distinguishable) | -0.016 [-0.161, +0.155] (not distinguishable) |
+
+The two columns differ in scoring and in test seeds. The v4 rows are secondary here; their unadjusted p-values (static PPO 1.3e-05, SAC 3.6e-06, TD3 0.052) do not change reading under a Holm adjustment over the run's own family.
+
+**Secondary, v3 sensitivity** (`results/v2_sensitivity_v3/secondary_holm.md`, Holm over 12 comparisons):
+- PPO minus the extended-search constant: static +0.084 [+0.049, +0.108], changes +0.189 [+0.015, +0.420], ood +0.038 [+0.021, +0.061], all Holm p < 0.01. A small residual advantage remains over this constant. In static and ood the extended constant sits at the Kd upper bound (2.0).
+- PPO minus the scenario-conditioned rule: static -0.080 [-0.128, -0.015], changes +0.007 [-0.070, +0.138], ood -0.158 [-0.241, -0.009]; none significant after Holm (p = 0.37). No evidence that the policy beats a simple non-learned rule, so no adaptation claim.
+- Extended constant minus original: changes +1.94 [+1.48, +2.21]; static and ood median CIs include zero. In `changes` almost all of the policy's gain over `best_constant` (+1.93) is the original-budget constant being poorly tuned.
+- In the comparison runs, v3 PPO still beats `best_constant` in `changes` (+1.93 [+1.73, +2.75]); in `ood` the median CI includes zero (+0.040 [-0.108, +0.308]).
+
+The header of `results/v2_sensitivity_v3/summary.md` says "post hoc": that is the script's fixed wording; this run of it was pre-specified (secondary). The Holm script was committed before the results were read.
+
+**Consequence:** version 1's headline RL result does not stand. The manuscript, README and findings page are to be corrected (phase 5).
