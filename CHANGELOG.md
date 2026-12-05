@@ -10,6 +10,7 @@
 - **Re-evaluation under corrected scoring (frozen v3/v4 policies, fresh seeds 100000-100199): the version 1 headline RL claim is withdrawn.** v3 PPO minus the best constant, static: +0.20 [-0.03, +0.35] (first reported +0.61). v4 PPO and SAC are worse than the constant; TD3 is not distinguishable. See `paper/decision_log.md`.
 - **v5: wider plant randomisation (`plant_profile: spanning`, opt-in) and a retrained PPO, pre-specified: negative.** PPO minus a generously tuned constant,
   static: -0.14 [-0.20, -0.11] (seeds 110000-110199). Post hoc, the policies improve their training reward (extra in-band term) but not the median evaluation return.
+- **Correction of public claims:** manuscript (new correction and v5 sections, earlier results marked superseded; `paper/correction.py`), README status row, `docs/rl_findings.md`, claims traceability.
 
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
 

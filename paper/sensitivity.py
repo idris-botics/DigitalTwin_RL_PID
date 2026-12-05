@@ -49,7 +49,7 @@ def diff(by, reg, A, B):
 def main() -> int:
     macros = {}
     tex = [r"\begin{table*}[t]", r"\centering", r"\small",
-           r"\caption{\textbf{Post hoc.} Stronger baselines derived on validation seeds only and evaluated once on fresh seeds 80000--80099 (feasible scenarios). "
+           r"\caption{\textbf{Post hoc, original scoring.} Stronger baselines derived on validation seeds only and evaluated once on fresh seeds 80000--80099 (feasible scenarios). "
            r"Paired return difference A$-$B: median [95\,\% CI], mean, IQR; unadjusted Wilcoxon $p$. Constants: ``extended'' = much larger validation search; ``policy's median gains'' = "
            r"the validation-selected policy's median final gains on the validation scenarios; ``scenario-conditioned'' = non-learned gains, $\log K_p$ and $\log K_d$ linear in "
            r"payload mass, gravity torque and payload inertia, fitted on validation seeds.}", r"\label{tab:sensitivity}",
@@ -73,7 +73,7 @@ def main() -> int:
                 R = {"static": "Static", "changes": "Changes", "ood": "Ood"}[reg]
                 tag = "".join(w.capitalize() for w in f"{A} {B}".replace("_", " ").split())
                 for nm, v in (("Med", np.median(dd)), ("Lo", lo), ("Hi", hi), ("Mean", dd.mean()), ("Qone", q1), ("Qthree", q3)):
-                    macros[f"{pre}{R}{tag}{nm}"] = f"{v:+.2f}".replace("-", "$-$")
+                    macros[f"{pre}{R}{tag}{nm}"] = f"{v:+.2f}".replace("-", r"\ensuremath{-}")
                 macros[f"{pre}{R}{tag}P"] = f"{p:.2g}"
                 lab = f"{LABEL[A]} $-$ {LABEL[B]}"
                 tex.append(f"{(key + ' / ' + reg) if first else ''} & {lab} & {f'{np.median(dd):+.2f} [{lo:+.2f}, {hi:+.2f}]'.replace('-', '$-$')} & "
@@ -81,16 +81,16 @@ def main() -> int:
                 first = False
             f = np.array([float(r["margin"]) >= 1.0 for r in by[reg]["best_constant"]])
             ext_ret = np.array([float(r["ret"]) for r in by[reg]["best_constant_ext"]])[f].mean()
-            macros[f"{pre}{R}PpoExtPct"] = f"{100 * np.median(diff(by, reg, 'ppo', 'best_constant_ext')) / abs(ext_ret):.1f}".replace("-", "$-$")
+            macros[f"{pre}{R}PpoExtPct"] = f"{100 * np.median(diff(by, reg, 'ppo', 'best_constant_ext')) / abs(ext_ret):.1f}".replace("-", r"\ensuremath{-}")
             c = consts[reg]
             macros[f"{pre}{R}ExtKp"] = f"{c['best_constant_ext'][0]:.1f}"
             macros[f"{pre}{R}ExtKd"] = f"{c['best_constant_ext'][2]:.2f}"
             macros[f"{pre}{R}DistKp"] = f"{c['ppo_distilled'][0]:.1f}"
             macros[f"{pre}{R}DistKd"] = f"{c['ppo_distilled'][2]:.2f}"
-            macros[f"{pre}{R}ValOrig"] = f"{c['val_return_original']:.2f}".replace("-", "$-$")
-            macros[f"{pre}{R}ValExt"] = f"{c['val_return_ext']:.2f}".replace("-", "$-$")
-            macros[f"{pre}{R}ValScen"] = f"{c['val_return_scenario_fit']:.2f}".replace("-", "$-$")
-            macros[f"{pre}{R}ValPpo"] = f"{c['val_return_ppo']:.2f}".replace("-", "$-$")
+            macros[f"{pre}{R}ValOrig"] = f"{c['val_return_original']:.2f}".replace("-", r"\ensuremath{-}")
+            macros[f"{pre}{R}ValExt"] = f"{c['val_return_ext']:.2f}".replace("-", r"\ensuremath{-}")
+            macros[f"{pre}{R}ValScen"] = f"{c['val_return_scenario_fit']:.2f}".replace("-", r"\ensuremath{-}")
+            macros[f"{pre}{R}ValPpo"] = f"{c['val_return_ppo']:.2f}".replace("-", r"\ensuremath{-}")
             tex.append(r"\midrule")
     if not ok:
         print("no sensitivity results yet (run simulation/constant_sensitivity.py and --summarize)")

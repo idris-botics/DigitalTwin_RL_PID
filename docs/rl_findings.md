@@ -1,5 +1,32 @@
 # RL gain adaptation: what was tried and what was found (PRE-VALIDATION, simulated)
 
+## Correction (2026-12-05): read this first
+
+**No result on this page supports the statement that learned gain adaptation beats a well-tuned constant.** The numbers in the v2, v3 and v4 sections below were computed with a scoring that had a defect (`--scoring legacy` reproduces them):
+
+- a zero action snapped the chosen constant's small Ki to 0 and charged it the gain-change penalty, 0.325 return in every episode, with identical physics. The learned policies never paid it;
+- three smaller defects: gain changes by re-tuned baselines were not charged; overshoot ignored the step direction; the feasibility filter used the nominal plant;
+- the v2-v4 plant randomisation draws the motor constant around one derivation of Kt (it does not contain the active twin's back-EMF constant) and draws gearbox efficiencies above 1, then clips them.
+
+**Re-evaluation** (policies unchanged, corrected scoring, seeds 100000-100199, rule written down first): static, policy minus best constant, median [95 % CI]
+
+| policy | first reported | re-evaluated |
+|---|---|---|
+| v3 PPO (primary) | +0.61 [+0.29, +0.75] | **+0.20 [-0.03, +0.35]: claim withdrawn** |
+| v4 PPO | +0.35 [+0.34, +0.36] | -0.20 [-0.24, -0.16] |
+| v4 SAC | +0.25 [+0.12, +0.32] | -0.13 [-0.33, -0.02] |
+| v4 TD3 | -0.17 [-0.29, +0.09] | -0.02 [-0.16, +0.16] |
+
+The v3 policy keeps a small advantage over a constant found with a larger search (static +0.08, changes +0.19, ood +0.04, Holm-adjusted) and is not significantly different from a non-learned load-conditioned rule in any regime. In `changes` its large gain over the original constant (+1.93) comes mostly from that constant being poorly tuned.
+
+**v5** (wider plant randomisation, reference = well-tuned constant, 5 seeds, pre-specified, seeds 110000-110199): policy minus constant, static **-0.14 [-0.20, -0.11]** (worse); changes +0.03 [-0.23, +0.10]; ood -0.03 [-0.13, -0.00]. Post hoc on validation seeds: the policies improve their *training* reward (which adds a time-outside-the-band term) but not the median scored return (`results/v5_reward_gap.md`). Training on the scored return is untested.
+
+Sources: `paper/decision_log.md`, `results/v2_rescore_*`, `results/v2_sensitivity_v3`, `results/v5_*`.
+
+---
+
+*Everything below is the record as first written, with the original scoring.*
+
 Everything here is simulated on the unvalidated, datasheet-derived twin. Primary metric (fixed before the analysis): episode return of `RL_PID_Env` scored with the default reward; success rate is descriptive. One primary test: validation-selected PPO minus the best constant gains, `static` regime, feasible scenarios (torque margin >= 1.0 all episode), paired median difference with a 95 % bootstrap CI. Everything else is secondary (Holm-adjusted). Details and tables: `results/controller_comparison/` (v2) and `results/controller_comparison_v3/` (v3).
 
 ## v2: this PPO configuration did not match a tuned constant
@@ -9,7 +36,7 @@ Configuration: multiplicative actions (+-10 % per 20 ms), Kp in [0.5, 50], Ki in
 - **Final gains.** Per-seed median final gains were 50 / 200 / 2 (seeds 0 and 3, Ki at its 200 maximum in 69 % and 92 % of episodes), 44 / 52 / 2, 50 / 33 / 2 and 50 / 20 / 2: Kp at 50 and Kd at 2 in most episodes, with a lot of integral action, whereas the best constant found on validation seeds has Ki about 0 (Kp 19, Kd 1.3). This says the configuration (reward, action space, training length) did not find a good solution; it is not a statement about the limits of RL adaptation.
 - **Training instability.** The evaluation reward peaks early and degrades: peak at 60k-120k decisions (-11.1 to -13.3) and final -12.5 to -22.3, a drop of 0.4 to 10.3 (about 7 on average; 4 of 5 seeds drop by more than 6). `best_model.zip` is the peak on the *training* evaluation seeds (10000+), a stream that is not the validation set; v3 selects on validation seeds 40000+.
 - **Bandit versus best constant (return).** The one-shot bandit is slightly worse than the best constant in `static` (median -0.16, CI [-0.24, -0.05]) and `ood`, and slightly better in `changes` (+0.33, CI [+0.11, +0.89]). The bandit's README advantage is over Tuned/Legacy, not over a tuned constant (see the README table).
-- **Oracle headroom.** The stronger hindsight oracle (48 random sets + a 20-point Ki = 0 grid + Tuned + bandit + best constant per scenario) beats the best constant by 17.6 % (`static`), 34.6 % (`changes`), 19.5 % (`ood`) of |return|. This is the ceiling for any adaptive tuner on these scenarios.
+- **Oracle headroom.** The stronger hindsight oracle (48 random sets + a 20-point Ki = 0 grid + Tuned + bandit + best constant per scenario) beats the best constant by 17.6 % (`static`), 34.6 % (`changes`), 19.5 % (`ood`) of |return|. This bounds choosing one constant gain set per scenario among those candidates, not gains that vary within an episode.
 
 ## v3: residual formulation (next experiment from the review)
 
@@ -27,11 +54,11 @@ Median return difference of the validation-selected PPO seed to the best constan
 
 - **Per-seed significance.** All three seeds beat the best constant in the median in every regime, and no policy sits at a gain bound. After Holm adjustment (secondary family, all regimes) seeds 0 and 1 survive in all three regimes on both seed sets. **Seed 2 in `changes` is inconclusive** (Holm-adjusted p = 1.0 on 60000+, 0.54 on 50000+), so the claim for that regime rests on two of three seeds.
 - **Success rate is not stable, so it is descriptive only.** `static`: 74 % against 54 % for the best constant on 50000+, but **58 % against 49 %** on 60000+; `changes`: 44 % against 34 % and 37 % against 27 %; `ood`: 69 % against 49 % and 56 % against 47 %. Do not quote the 50000+ figure without the fresh one.
-- **Headroom captured** (mean PPO gain over the best constant divided by the hindsight-oracle headroom; selected seed on 60000+): 60 % `static`, 24 % `changes`, 46 % `ood`; the seed average is 44 %, 10 % and 31 %, and one seed captures less than nothing in `changes` (-4 %). The oracle chooses its gains per scenario with hindsight, so this is the ceiling for any adaptive tuner of this kind; v3 is not close to it, and `changes` leaves the most unrealised.
+- **Headroom captured** (mean PPO gain over the best constant divided by the hindsight-oracle headroom; selected seed on 60000+): 60 % `static`, 24 % `changes`, 46 % `ood`; the seed average is 44 %, 10 % and 31 %, and one seed captures less than nothing in `changes` (-4 %). The oracle chooses its gains per scenario with hindsight, so this bounds per-scenario constant choice, not within-episode adaptation; v3 is not close to it, and `changes` leaves the most unrealised.
 - **Infeasible scenarios stay a separate table** (torque margin < 1.0 at any point). On 60000+, `changes` has 17 of 100 infeasible; there PPO is no better than the best constant (mean return -85.2 against -85.5; oracle -42.6), so the infeasible split matters for reading the regime. Numbers move with the seed set (11 of 100 on 50000+).
 - **Training stability.** Peak-to-final degradation on the validation curve is 0.0, 0.07 and 0.6 (v2: about 7 on the training-evaluation stream; the two numbers are not the same measurement).
 
-**Supported claim.** In simulation on the unvalidated twin, a PPO policy acting as a residual on a validation-tuned constant beats that constant by about 0.5-0.6 median return (about 6-10 % of |return|), consistently across training seeds and on fresh scenarios. This is not a validated or hardware result, it does not show that RL adaptation replaces tuning (the policy starts from a tuned constant, and the v2 failure shows the unconstrained setup does not find it), and the benefit in `changes` is the weakest.
+**Claim as first written (WITHDRAWN, see the correction at the top).** In simulation on the unvalidated twin, a PPO policy acting as a residual on a validation-tuned constant beats that constant by about 0.5-0.6 median return (about 6-10 % of |return|), consistently across training seeds and on fresh scenarios. This is not a validated or hardware result, it does not show that RL adaptation replaces tuning (the policy starts from a tuned constant, and the v2 failure shows the unconstrained setup does not find it), and the benefit in `changes` is the weakest.
 
 **Other caveats.**
 1. The reference constant was found on `static` validation scenarios and is the residual's zero point; part of v3's gain is that it starts from a good point.
