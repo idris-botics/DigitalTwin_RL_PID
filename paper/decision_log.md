@@ -144,3 +144,18 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 - **Guards, reported next to the primary whatever it shows:** share of cases meeting the spec (stable, overshoot <= 5 %, settling <= 1 s, error <= 0.5 degree; Wilson intervals); the 90th-percentile cost; and the robust share (cases still meeting the spec when rotor inertia is x 0.67 / 1.5 and the motor constant x 0.8 / 1.25, with the controller using the nominal datasheet plant). If the universal tuner's robust share on free-inertia loads is more than 10 percentage points below the analytic stage's, the gain is reported as bought with robustness.
 - **Stated caveats:** the law was fitted on motors from the same synthetic generator it is tested on, so the test measures generalisation across motors and loads inside the zoo, not to real drives; five parameters on 96 training cases; the reference search is not an oracle; no backlash, nonlinear friction or noise beyond encoder quantisation; no proprietary tools.
 - **No re-fit and no re-run** after 3000-3099; unflattering results are reported as such.
+
+### Result of U1 (zoo seeds 3000-3099, 400 cases, run once at commit 00aa59b; `results/universal_u1/`)
+
+**Primary (datasheet information, paired, Holm over 3), comparator cost minus universal cost:**
+- free-inertia loads vs the analytic stage: **+1.68 [+1.52, +1.87]**, comparator costs more in 92 % of 300 cases, Holm p 2e-31. Established by the rule.
+- free-inertia loads vs Tyreus-Luyben: **+4.50 [+3.20, +6.41]**, 92 % of 300 cases, Holm p 3e-47. Established.
+- **gravity arm vs Tyreus-Luyben: +0.13 [-0.06, +1.31]**, comparator costs more in only 54 % of 100 cases (mean +1.33, Wilcoxon p 4e-4). **By the pre-specified rule (interval above zero) the cost advantage is NOT established** on the gravity arm; the paired differences are skewed (a few large wins) around a median near zero.
+
+**Guards:**
+- Meeting the spec (datasheet information): universal 93 % [90, 95] over all 400 cases; analytic stage 70 % (0 % on the gravity arm by construction, 93 % on the free-inertia loads); Tyreus-Luyben 47 %. On the gravity arm: universal 93 % [86, 97], Tyreus-Luyben 61 % [51, 70].
+- **Weak point:** on the heaviest free-inertia loads (ratio 4) the analytic stage meets the spec slightly more often (93 % [86, 97]) than the universal tuner (88 % [80, 93]); the intervals overlap, the 90th-percentile cost of the universal tuner is higher there (11.6 against 9.1). The faster law gives up some reliability on heavy loads.
+- Robustness: robust share (inertia x 0.67 / 1.5 and motor constant x 0.8 / 1.25) 89 / 96 / 87 % for the universal tuner on ratio 0 / 1 / 4 against 82 / 82 / 82 % for the analytic stage and 56 / 44 / 27 % for Tyreus-Luyben. The pre-specified guard (not more than 10 points below the analytic stage) holds: the universal tuner is not faster by being more fragile in this perturbation set. The perturbation set is small (4 combinations of two parameters).
+- With the exact plant instead of the datasheet-derived one the universal tuner meets the spec in 96 % of cases.
+
+**Reading:** inside this synthetic zoo, one defined five-parameter law, fitted on 24 motors, beats the earlier analytic stage and the best published rule on free-inertia loads in cost and in meeting the spec, and is the only one of the three that handles the gravity arm well; its cost advantage over Tyreus-Luyben on the gravity arm is not established by the interval rule, though its spec-meeting share is higher. It is not optimal, its heavy-load reliability is a little below the analytic stage's, and the zoo generator is the same one it was fitted on. Nothing here is validated on a real motor.
