@@ -1,0 +1,136 @@
+[
+  {
+    "level": "identified",
+    "controller": "pd",
+    "params": {
+      "Kp": 60.0,
+      "Kd": 1.7592454552782908
+    },
+    "val_cost": 1.8780468757349724,
+    "evaluations": 159
+  },
+  {
+    "level": "identified",
+    "controller": "pid",
+    "params": {
+      "Kp": 60.0,
+      "Ki": 174.93509437952758,
+      "Kd": 2.0
+    },
+    "val_cost": 0.5477118807566075,
+    "evaluations": 180
+  },
+  {
+    "level": "identified",
+    "controller": "pd_ff",
+    "params": {
+      "Kp": 53.96775317125713,
+      "Kd": 2.0
+    },
+    "val_cost": 0.5506113451864418,
+    "evaluations": 155
+  },
+  {
+    "level": "identified",
+    "controller": "pid_ff",
+    "params": {
+      "Kp": 53.95829021221812,
+      "Ki": 0.17755005913169492,
+      "Kd": 2.0
+    },
+    "val_cost": 0.5506238627482143,
+    "evaluations": 160
+  },
+  {
+    "level": "identified",
+    "controller": "pd_ff_traj",
+    "params": {
+      "Kp": 60.0,
+      "Kd": 2.0,
+      "v": 5.837838358618253,
+      "a": 80.0
+    },
+    "val_cost": 0.5757862407193743,
+    "evaluations": 180
+  },
+  {
+    "level": "identified",
+    "controller": "pid_ff_traj",
+    "params": {
+      "Kp": 60.0,
+      "Ki": 0.1,
+      "Kd": 2.0,
+      "v": 7.0,
+      "a": 77.99259542741736
+    },
+    "val_cost": 0.5529517095896281,
+    "evaluations": 180
+  },
+  {
+    "level": "datasheet",
+    "controller": "pd",
+    "params": {
+      "Kp": 60.0,
+      "Kd": 1.923014554667344
+    },
+    "val_cost": 2.0046477332031474,
+    "evaluations": 142
+  },
+  {
+    "level": "datasheet",
+    "controller": "pid",
+    "params": {
+      "Kp": 60.0,
+      "Ki": 166.0768567494204,
+      "Kd": 2.0
+    },
+    "val_cost": 0.6594452913442783,
+    "evaluations": 180
+  },
+  {
+    "level": "datasheet",
+    "controller": "pd_ff",
+    "params": {
+      "Kp": 60.0,
+      "Kd": 2.0
+    },
+    "val_cost": 0.9166530346933491,
+    "evaluations": 130
+  },
+  {
+    "level": "datasheet",
+    "controller": "pid_ff",
+    "params": {
+      "Kp": 60.0,
+      "Ki": 119.00767530966483,
+      "Kd": 1.7835142109200661
+    },
+    "val_cost": 0.7167019587036176,
+    "evaluations": 180
+  },
+  {
+    "level": "datasheet",
+    "controller": "pd_ff_traj",
+    "params": {
+      "Kp": 60.0,
+      "Kd": 2.0,
+      "v": 7.0,
+      "a": 80.0
+    },
+    "val_cost": 0.9352154731142424,
+    "evaluations": 180
+  },
+  {
+    "level": "datasheet",
+    "controller": "pid_ff_traj",
+    "params": {
+      "Kp": 60.0,
+      "Ki": 0.1,
+      "Kd": 2.0,
+      "v": 7.0,
+      "a": 80.0
+    },
+    "val_cost": 0.9350331970602577,
+    "evaluations": 180
+  }
+]
