@@ -1,0 +1,123 @@
+{
+  "args": {
+    "const_candidates": 48,
+    "label": "confirmatory",
+    "n": 200,
+    "n_val": 40,
+    "oracle_candidates": 48,
+    "policy_dir": "ppo_v3",
+    "regimes": [
+      "static",
+      "changes",
+      "ood"
+    ],
+    "scoring": "corrected",
+    "test_seed0": 100000,
+    "which": "selected"
+  },
+  "commit": "31c095b6b355c5e06d5ab99714baf882ba74ee66",
+  "config_sha256": "bf829083b1ef05829c5cb6e02e8a35e4a5846702d9b0751e2de2744feb76eab9",
+  "files_sha256": {
+    "per_episode.csv": "875afa644348d04b382bc4a337a44c7d830ec57daefac0b9ad1ebecda1aa4899",
+    "selection.json": "bc6468ffda22f38db0a6f8d0739428a8bfebdd715da20be1b5cd5db9e6df3515",
+    "summary.md": "56fda68defaaa1f1b2a0d9fd27cb7b05ca9a091ab54141bf2d55ad2022be7447"
+  },
+  "policy_sha256": {
+    "ppo_s0/selected_model.zip": "4960551d7d255402a8c2d8282a54f63ee7efdfcc2415da2eeec010fadd8bb817",
+    "ppo_s1/selected_model.zip": "641823da94c2e6933f92b5de3dcaa014dac28ff0093dccfeb92c27128637e108",
+    "ppo_s2/selected_model.zip": "25fe3eb500c32b142fb02b371e085d66546be8337de1d039387f4219f6420e32"
+  },
+  "policy_training_software": {
+    "ppo_s0": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s1": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s2": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    }
+  },
+  "primary_comparison": {
+    "a": "ppo",
+    "b": "best_constant",
+    "regime": "static",
+    "statistic": "paired median difference of return",
+    "subset": "feasible"
+  },
+  "rl_software": {
+    "gymnasium": "1.4.0",
+    "stable_baselines3": "2.9.0",
+    "torch": "2.14.1+cpu"
+  },
+  "script": "simulation/compare_controllers.py",
+  "seeds": [
+    40000,
+    40039,
+    100000,
+    100199
+  ],
+  "selection": {
+    "changes": {
+      "best_constant": [
+        33.30295672978777,
+        11.298372408585703,
+        0.9973076221492294
+      ],
+      "best_constant_val_return": -20.311220500068444,
+      "ppo_selected": "ppo_s1",
+      "ppo_val_return": {
+        "ppo_s0": -20.170773954598662,
+        "ppo_s1": -18.46888854755405,
+        "ppo_s2": -20.788602052473735
+      }
+    },
+    "ood": {
+      "best_constant": [
+        23.670296429486765,
+        0.017634071632552723,
+        1.3165664262384769
+      ],
+      "best_constant_val_return": -9.849996194046389,
+      "ppo_selected": "ppo_s1",
+      "ppo_val_return": {
+        "ppo_s0": -9.852782795978195,
+        "ppo_s1": -9.70667496670348,
+        "ppo_s2": -9.799032562059283
+      }
+    },
+    "static": {
+      "best_constant": [
+        18.936237143589413,
+        0.01410725730604218,
+        1.3165664262384769
+      ],
+      "best_constant_val_return": -7.775037296672029,
+      "ppo_selected": "ppo_s1",
+      "ppo_val_return": {
+        "ppo_s0": -7.58094933182192,
+        "ppo_s1": -7.48857024222289,
+        "ppo_s2": -7.670907453296721
+      }
+    }
+  },
+  "software": {
+    "numpy": "2.4.2",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "pyyaml": "6.0.1",
+    "scipy": "1.17.1"
+  }
+}

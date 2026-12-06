@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased (version 2, see docs/V2_PLAN.md)
+
+- **Opt-in controller and plant features** (default off, `docs/v2_control.md`): model feedforward, trapezoidal reference, derivative on
+  measurement, bumpless Ki, direction-dependent gearbox efficiency, kinematic backlash. The pre-specified evaluation found feedforward plus
+  trajectory *worse* than a well-tuned PID when the model is as uncertain as today's datasheet; it matches PID once the model is within about 10 %.
+- **Scoring corrections in the RL environment and comparison** (S1-S4): a zero action no longer snaps a small Ki to 0 (the `best_constant`
+  baseline was losing a constant 0.3248 return per episode to this); the gain-change penalty is finite at Ki = 0; re-tuned baselines are charged
+  like the learned policy; overshoot follows the step direction; the feasibility filter uses the scenario's plant; episode metrics refer to the
+  step since the last target change. `--scoring legacy` reproduces the v2-v4 numbers.
+- Manuscript plant equation no longer counts the load inertia twice; the hindsight oracle is described as a bound for constant tuning only.
+- **Re-evaluation under corrected scoring (frozen v3/v4 policies, fresh seeds 100000-100199): the version 1 headline RL claim is withdrawn.** v3 PPO minus the best constant, static: +0.20 [-0.03, +0.35] (first reported +0.61). v4 PPO and SAC are worse than the constant; TD3 is not distinguishable. See `paper/decision_log.md`.
+- **v5: wider plant randomisation (`plant_profile: spanning`, opt-in) and a retrained PPO, pre-specified: negative.** PPO minus a generously tuned constant,
+  static: -0.14 [-0.20, -0.11] (seeds 110000-110199). Post hoc, the policies improve their training reward (extra in-band term) but not the median evaluation return.
+- **v6: v5 trained on the scored return, pre-specified (seeds 130000-130199).** PPO minus the well-tuned constant, static: +0.022 [+0.016, +0.032], which meets the
+  recorded criterion by a small margin. The load-conditioned rule is not beaten by the median (no adaptation claim), and by the median the four unselected training
+  seeds are below the constant (post hoc). New: `simulation/paired_policies.py`, `simulation/seeds_vs_constant.py`.
+- **Correction of public claims:** manuscript (new correction and v5 sections, earlier results marked superseded; `paper/correction.py`), README status row, `docs/rl_findings.md`, claims traceability.
+
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
 
 ## Group 4-5 (RL environment, comparison, PyBullet interface)

@@ -1,0 +1,112 @@
+{
+  "args": {
+    "const_candidates": 48,
+    "label": "confirmatory",
+    "n": 200,
+    "n_val": 40,
+    "oracle_candidates": 48,
+    "plant": "spanning",
+    "policy_dir": "ppo_v6",
+    "regimes": [
+      "ood"
+    ],
+    "scoring": "corrected",
+    "test_seed0": 130000,
+    "which": "selected"
+  },
+  "commit": "740d9a2a36056744b20b2f5d827574f963c64d3e",
+  "config_sha256": "b09232e9b765d7b9c4735c157f7456d6f736ac270b1e87ac42ba3171e1e4c19c",
+  "files_sha256": {
+    "per_episode.csv": "0de1e946d98649f38cb7d5455c96860630bc9c673fe7a525abd1e8d8df24e872",
+    "selection.json": "ecdb9b53a0aa25a1d5047246f975f12b42851167e25b8ea1b0eb1859344229ab",
+    "summary.md": "a8f95d51d1d4ae6431d2cd87d376b7b06b6faa68b0ef062e1cb2422ea8bd232e"
+  },
+  "policy_sha256": {
+    "ppo_s0/selected_model.zip": "50ffcb01d92185cc845b78ef116e1c7bac0a94ee89d9ae8d4fabdfc5ece44b58",
+    "ppo_s1/selected_model.zip": "ddd9709112aab9ec8b26010b1e7a0294b014b64f3bd0809d094efbb329ec21bb",
+    "ppo_s2/selected_model.zip": "450a05cf3dff585bbc09501cfb250d2efe021d770aff54ef2d831c28bc93f3d5",
+    "ppo_s3/selected_model.zip": "9606d071d6456c4a7970dc2fd8ac362b5a43ae2f037ef02f84f0af825a533156",
+    "ppo_s4/selected_model.zip": "6f59334c73ac6df5baeb1e348d64f9bbd466b821ac4cd555b4ec1f88fa87a35a"
+  },
+  "policy_training_software": {
+    "ppo_s0": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s1": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s2": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s3": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s4": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    }
+  },
+  "primary_comparison": {
+    "a": "ppo",
+    "b": "best_constant",
+    "regime": "static",
+    "statistic": "paired median difference of return",
+    "subset": "feasible"
+  },
+  "rl_software": {
+    "gymnasium": "1.4.0",
+    "stable_baselines3": "2.9.0",
+    "torch": "2.14.1+cpu"
+  },
+  "script": "simulation/compare_controllers.py",
+  "seeds": [
+    40000,
+    40039,
+    130000,
+    130199
+  ],
+  "selection": {
+    "ood": {
+      "best_constant": [
+        29.587870536858457,
+        0.01410725730604218,
+        1.3165664262384769
+      ],
+      "best_constant_val_return": -8.74436232098405,
+      "ppo_selected": "ppo_s3",
+      "ppo_val_return": {
+        "ppo_s0": -8.644564227844,
+        "ppo_s1": -8.619972343794132,
+        "ppo_s2": -8.810885115869771,
+        "ppo_s3": -8.596759889516818,
+        "ppo_s4": -8.610440789652902
+      }
+    }
+  },
+  "software": {
+    "numpy": "2.4.2",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "pyyaml": "6.0.1",
+    "scipy": "1.17.1"
+  }
+}

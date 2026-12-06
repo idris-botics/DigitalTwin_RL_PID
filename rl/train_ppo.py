@@ -58,7 +58,8 @@ def train_one(algo: str, seed: int, hp: dict, common: dict, out: pathlib.Path, n
     env = make_env(common["env"])
     env.reset(seed=seed)
     eval_env = make_env(common["env"])
-    eval_env.reset(seed=10_000 + seed)                            # held-out, seeded reset sequence
+    eval_env.reset(seed=10_000 + seed)                            # seeded once: later evaluations draw new scenarios, so best_model is a noisy
+    #                                                               maximum; the reported checkpoint is chosen by rl/select_checkpoints.py
     policy_kwargs = dict(net_arch=list(hp["net_arch"]))
     if "log_std_init" in hp:
         policy_kwargs["log_std_init"] = hp["log_std_init"]

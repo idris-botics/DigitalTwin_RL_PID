@@ -19,6 +19,9 @@ Observation (float32, normalised, bounded; all of it is MEASURABLE on hardware e
       payload mass/mass_max, arm length (normalised), gravity flag, speed-cap fraction, clipped log10 torque-feasibility margin ]
     A short history can be stacked with ``n_stack``.
 
+Scoring behaviour (YAML ``rl_env.scoring``, docs/V2_PLAN.md S1-S4). The defaults are the corrected ones; ``LEGACY_SCORING`` restores
+the behaviour the v2-v4 experiments were run with, so their numbers stay reproducible.
+
 Reward (weights in the YAML ``rl_env.reward``; each term is reported in ``info["reward_breakdown"]``)
     r = - w_error * time-weighted squared error / step^2  - w_effort * mean(V^2)/Vmax^2  - w_chatter * mean|dV|/Vmax
         - w_gain_change * |d log gains|_1  - w_overshoot * overshoot fraction,  and -diverge_penalty on divergence.
@@ -48,6 +51,17 @@ from simulation.sensitivity import ranges as sens_ranges
 
 LOG10_MARGIN_CLIP = (-1.0, 1.0)
 
+CORRECTED_SCORING = dict(
+    ki_snap="on_decrease",           # snap Ki below ki_seed to 0 only when an action lowers it
+    ki_log_offset=0.5,               # gain-change penalty uses |d log(Ki + offset)|, so switching Ki on or off has a finite, small price
+    overshoot="step_direction",      # overshoot is measured beyond the target in the direction of the current step
+    charge_external_changes=True,    # gains changed between decisions (re-tuned baselines) pay the gain-change penalty too
+    feasibility_plant="scenario",    # the feasibility filter uses the scenario's own plant (the observation stays nominal)
+    segment_metrics=True,            # episode metrics refer to the segment since the last target change
+)
+LEGACY_SCORING = dict(ki_snap="always", ki_log_offset=0.0, overshoot="above_target", charge_external_changes=False,
+                      feasibility_plant="nominal", segment_metrics=False)
+
 
 class RL_PID_Env(gym.Env):
     """Step-wise PID gain adaptation (see module docstring). ``cfg`` is a config dict (default: the project YAML)."""
@@ -60,6 +74,13 @@ class RL_PID_Env(gym.Env):
         from models.motors import load_base_config
         self.cfg = cfg if cfg is not None else load_base_config()
         e = self.cfg["rl_env"]
+        self.plant_profile = e.get("plant_profile", "legacy")
+        if self.plant_profile == "spanning":
+            n = e["plant_spanning"]["nominal"]
+            self.cfg = perturbed_cfg(self.cfg, {"R": n["R"], "Kt": n["K"], "Ke": n["K"], "Jm": n["Jm"], "Bm": n["Bm"], "eta": n["eta"]})
+            e = self.cfg["rl_env"]
+        elif self.plant_profile != "legacy":
+            raise ValueError(f"unknown plant_profile {self.plant_profile!r}")
         self.e = e
         self.action_mode = action_mode
         self.n_stack = n_stack
@@ -75,6 +96,7 @@ class RL_PID_Env(gym.Env):
         self.lo = np.array([b["Kp"][0], max(b["Ki"][0], 1e-3), b["Kd"][0]])
         self.hi = np.array([b["Kp"][1], b["Ki"][1], b["Kd"][1]])
         self.ki_seed = e.get("ki_seed", 0.5)
+        self.scoring = {**CORRECTED_SCORING, **e.get("scoring", {})}
         self.n_obs = 16
         self.action_space = spaces.Box(-1.0, 1.0, (3,), np.float32)
         self.observation_space = spaces.Box(-5.0, 5.0, (self.n_obs * n_stack,), np.float32)
@@ -82,10 +104,27 @@ class RL_PID_Env(gym.Env):
         self.i_ref = nom["V_supply"] / nom["R"]
         self.omega_ref = 2.0 * math.pi
         self._ranges = sens_ranges(self.cfg)
+        if self.plant_profile == "spanning":
+            self._set_ranges(e["plant_spanning"]["ranges"])
         self.twin = None
         self._hist = []
 
     # ------------------------------------------------------------------ helpers
+    def _set_ranges(self, table):
+        """Replace the randomisation ranges of the plant parameters (``K`` is the shared motor constant, sampled in the ``Kt`` slot)."""
+        for name, (lo, hi, kind) in table.items():
+            self._ranges["Kt" if name == "K" else name] = dict(kind=kind, lo=float(lo), hi=float(hi), clip=None)
+
+    def widen_plant(self, factor: float):
+        """Out-of-distribution plant ranges. Legacy: every continuous range stretched by ``factor``. Spanning: the explicit
+        ``ood_ranges`` (stretching an efficiency range would pass 1.0)."""
+        if self.plant_profile == "spanning":
+            self._set_ranges(self.e["plant_spanning"]["ood_ranges"])
+            return
+        for v in self._ranges.values():
+            if v["kind"] in ("uniform", "log"):
+                v["lo"], v["hi"] = v["lo"] / factor if v["lo"] > 0 else v["lo"] * factor, v["hi"] * factor
+
     def _log_norm(self, g):
         return (np.log(np.maximum(g, self.lo)) - np.log(self.lo)) / (np.log(self.hi) - np.log(self.lo)) * 2.0 - 1.0
 
@@ -113,6 +152,20 @@ class RL_PID_Env(gym.Env):
     def _apply_gains(self, g):
         pid = self.twin.pid.p
         pid.Kp, pid.Ki, pid.Kd = float(g[0]), float(g[1]), float(g[2])
+
+    def set_initial_gains(self, gains):
+        """Choose the gains an episode starts with (right after ``reset``): clipped to the bounds and not charged as a gain change."""
+        self.gains = np.clip(np.asarray(gains, float), [self.lo[0], 0.0, self.lo[2]], self.hi)
+        self._apply_gains(self.gains)
+        self.applied = self.gains.copy()
+
+    def _gain_change(self, old, new) -> float:
+        """|d log gains|_1 of the gain-change penalty. A positive ``ki_log_offset`` keeps the Ki term finite at Ki = 0."""
+        off = self.scoring["ki_log_offset"]
+        a, b = np.maximum(old, 1e-9), np.maximum(new, 1e-9)
+        if off > 0.0:
+            a[1], b[1] = old[1] + off, new[1] + off
+        return float(np.sum(np.abs(np.log(b) - np.log(a))))
 
     def _set_payload(self, mass):
         ratio = self.cfg["gearbox"]["ratio"]
@@ -162,6 +215,9 @@ class RL_PID_Env(gym.Env):
         joint = Joint(JointParams(payload_mass_kg=self.ctx["mass"], arm_length_m=self.ctx["length"], gravity_on=self.ctx["gravity"]))
         self.twin = build_twin_from_config(cfg, *self.gains, joint=joint, v_pct=self.ctx["vpct"], noise_counts=noise,
                                            seed=int(rng.integers(0, 2 ** 31 - 1)), delay_steps=delay)
+        self.plant_cfg = cfg                                    # the scenario's own plant (used by the corrected feasibility filter)
+        self.applied = self.gains.copy()                        # gains used in the last executed decision
+        self.step_sign, self.seg_start, self.seg_origin = 1.0, 0, 0.0
         self.i = 0
         self.integral = 0.0
         self.prev_err = math.radians(self.target_now)
@@ -177,7 +233,7 @@ class RL_PID_Env(gym.Env):
 
     def step(self, action):
         a = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
-        old = self.gains.copy()
+        old = self.applied.copy() if self.scoring["charge_external_changes"] else self.gains.copy()
         if self.action_mode == "multiplicative":
             new = self.gains * np.exp(a * math.log(1.0 + self.e["action_step"]))
         elif self.action_mode == "residual":
@@ -185,14 +241,11 @@ class RL_PID_Env(gym.Env):
             new = np.array([b["Kp"] * rs["span"] ** a[0], max(b["Ki"] + a[1] * rs["ki_add"], 0.0), b["Kd"] * rs["span"] ** a[2]])
         else:
             new = np.exp(np.log(self.lo) + (a + 1.0) / 2.0 * (np.log(self.hi) - np.log(self.lo)))
-        if self.action_mode == "residual":
-            pass
-        elif self.action_mode != "multiplicative":
-            pass
-        elif old[1] <= 0.0:                                     # multiplication cannot leave Ki = 0: a positive action seeds it
-            new[1] = self.ki_seed * math.exp(max(a[1], 0.0) * math.log(1.0 + self.e["action_step"])) if a[1] > 0 else 0.0
-        elif new[1] < self.ki_seed:                           # below the seed Ki snaps to 0 (the integrator can be switched off)
-            new[1] = 0.0
+        if self.action_mode == "multiplicative":
+            if self.gains[1] <= 0.0:                            # multiplication cannot leave Ki = 0: a positive action seeds it
+                new[1] = self.ki_seed * math.exp(a[1] * math.log(1.0 + self.e["action_step"])) if a[1] > 0 else 0.0
+            elif new[1] < self.ki_seed and (self.scoring["ki_snap"] == "always" or a[1] < 0):
+                new[1] = 0.0                                    # below the seed Ki snaps to 0 (the integrator can be switched off)
         new = np.clip(new, [self.lo[0], 0.0, self.lo[2]], self.hi)
         self.gains = new
         self._apply_gains(self.gains)
@@ -201,7 +254,10 @@ class RL_PID_Env(gym.Env):
             self.ctx["mass"] = self.twin.joint.p.payload_mass_kg
         if self.i == self.target_change_at:
             self.target_now = float(self.np_random.uniform(self.e["target_deg"]["min"], self.e["target_deg"]["max"]))
-            self.step_deg = abs(self.target_now - math.degrees(self.twin.gearbox.output_position(self.twin.state.motor_state[2])))
+            theta_now = math.degrees(self.twin.gearbox.output_position(self.twin.state.motor_state[2]))
+            self.step_deg = abs(self.target_now - theta_now)
+            self.step_sign = 1.0 if self.target_now >= theta_now else -1.0
+            self.seg_start, self.seg_origin = len(self.theta_log), theta_now
 
         rew = self.e["reward"]
         errs, vs = [], []
@@ -221,9 +277,13 @@ class RL_PID_Env(gym.Env):
         e_term = rew["w_error"] * t_w * float(np.mean((errs / scale) ** 2))
         u_term = rew["w_effort"] * float(np.mean(vs ** 2)) / (self.ctx["vpct"] / 100.0 * self.V) ** 2
         ch_term = rew["w_chatter"] * (float(np.mean(np.abs(np.diff(np.concatenate([[self.last_v], vs]))))) / (self.V * self.ctx["vpct"] / 100.0))
-        g_term = rew["w_gain_change"] * float(np.sum(np.abs(np.log(np.maximum(self.gains, 1e-9)) - np.log(np.maximum(old, 1e-9)))))
+        g_term = rew["w_gain_change"] * self._gain_change(old, self.gains)
+        self.applied = self.gains.copy()
         theta_deg = math.degrees(self.theta_log[-1]) if self.theta_log else 0.0
-        over = max(0.0, (theta_deg - self.target_now) / max(self.target_now, 30.0)) if self.target_now > 0 else 0.0
+        if self.scoring["overshoot"] == "step_direction":
+            over = max(0.0, self.step_sign * (theta_deg - self.target_now) / max(self.step_deg, 30.0))
+        else:
+            over = max(0.0, (theta_deg - self.target_now) / max(self.target_now, 30.0)) if self.target_now > 0 else 0.0
         o_term = rew["w_overshoot"] * over
         band_term = rew.get("w_band", 0.0) * t_w * float(np.mean(np.abs(errs) > 0.02 * scale))
         reward = -(e_term + u_term + ch_term + g_term + o_term + band_term)
@@ -246,11 +306,16 @@ class RL_PID_Env(gym.Env):
         return self._stacked(obs), float(reward), terminated, truncated, info
 
     def episode_metrics(self) -> Dict[str, float]:
-        """Step-response metrics of the episode so far (uses the final target; meaningful when no target change happened)."""
+        """Step-response metrics against the final target.
+
+        With ``segment_metrics`` they describe the step that started at the last target change (the whole episode if there was none);
+        without it (legacy) the whole episode is scored against the final target, which is meaningless after a downward change."""
         from simulation.metrics import all_metrics
 
-        t = np.array(self.t_log)
-        th = np.degrees(self.theta_log)
+        k = self.seg_start if self.scoring["segment_metrics"] else 0
+        origin = self.seg_origin if k else 0.0
+        t = np.array(self.t_log[k:]) - (self.t_log[k - 1] if k else 0.0)
+        th = np.degrees(self.theta_log[k:]) - origin
         if len(t) < 3:
             return {}
-        return all_metrics(t, th, self.target_now, np.array(self.v_log), np.array(self.i_log))
+        return all_metrics(t, th, self.target_now - origin, np.array(self.v_log[k:]), np.array(self.i_log[k:]))
