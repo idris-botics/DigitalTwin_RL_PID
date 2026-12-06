@@ -27,3 +27,95 @@ Known departures from the paper-preparation prompt: no formal pre-registration f
 - Kd-bound check added as a supplement item (ledger L14): the extended-constant search is repeated with the Kd upper bound raised from 2 to 4 (constants only; the learned policy keeps its training environment), constants derived on validation seeds, evaluated once on a fresh range 90000-90099. It reports whether the constants move off the bound and whether the policy minus extended-constant difference changes. Nothing is re-tuned on seeds 50000+, 60000+, 70000+ or 80000+; no training seeds are added; related work is not extended.
 - Wording fixed: most of the policy's gain over the original constant is a better constant; a small residual remains in static and ood (about 1.8 % and 0.6 % of |return|) and is not attributed to adaptation. Wilcoxon 1945, the Lawrence et al. journal details and the Tobin IROS acceptance stay in `unverified_refs.md` and are not marked verified. LaTeX is not compiled here: see `static_check_report.md`.
 
+
+## Correction: scoring defect found 2026-12-05 (docs/V2_PLAN.md)
+
+A review found that the original `best_constant` baseline (Ki = 0.0113) was snapped to Ki = 0 by a zero action and charged a gain-change penalty of 0.3248 return in every episode, with identical physics; the learned policies use Ki = 0 and never paid it. Three smaller scoring defects were found with it (S2-S4). All v2-v4 numbers above were produced with this scoring (now `--scoring legacy`).
+
+**What is already known before the re-evaluation:** subtracting the constant shift from the committed per-episode files gives, for the v3 primary comparison on seeds 60000+, median +0.29, 95 % CI [-0.04, +0.43] (reported: +0.61). So the expectation is a smaller and possibly null effect.
+
+### Pre-specification of the re-evaluation (written and committed before seeds 100000+ were run)
+
+- **Frozen:** the committed selected policies of v3 and v4 (PPO, SAC, TD3), the plant randomisation of those experiments (`plant` unchanged), every baseline procedure and search budget. They were trained and their checkpoints chosen under the legacy scoring; nothing is retrained or reselected, except that the reported training seed and all constant and rule baselines are chosen on validation seeds 40000-40039 under the corrected scoring.
+- **Scoring:** corrected.
+- **Test seeds:** 100000-100199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v3 PPO minus `best_constant` (original search budget), `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rule:** the claim that the residual PPO beats a validation-tuned constant is kept only if that CI excludes zero in the positive direction and p < 0.05; otherwise it is withdrawn.
+- **Secondary (Holm within each results set):** the other regimes and controllers; v4 PPO, SAC, TD3; and, from `constant_sensitivity.py` on the same test seeds, v3 PPO minus the extended-search constant and minus the scenario-conditioned rule, and each of those minus `best_constant`.
+
+### Result of the re-evaluation (seeds 100000-100199, run once; commit 31c095b)
+
+**Primary:** validation-selected v3 PPO (`ppo_s1`) minus `best_constant`, static, 176 feasible scenarios: median +0.204, 95 % CI [-0.026, +0.350], Wilcoxon p = 4.2e-07. The CI includes zero, so **by the pre-specified rule the claim that the residual PPO beats a validation-tuned constant is withdrawn.** The rank test and the mean difference (+0.50 [+0.35, +0.67]) still favour the policy; the rule required both the median CI and the test.
+
+| v3/v4 static primary, policy minus `best_constant` | as first reported (legacy scoring) | re-evaluated (corrected scoring, seeds 100000+) |
+|---|---|---|
+| v3 PPO | +0.610 [+0.286, +0.752] (seeds 60000+) | +0.204 [-0.026, +0.350] (not distinguishable) |
+| v4 PPO | +0.352 [+0.343, +0.359] (seeds 70000+) | -0.203 [-0.237, -0.158] (worse) |
+| v4 SAC | +0.253 [+0.120, +0.315] (mixed) | -0.132 [-0.329, -0.022] (worse) |
+| v4 TD3 | -0.170 [-0.285, +0.089] (not distinguishable) | -0.016 [-0.161, +0.155] (not distinguishable) |
+
+The two columns differ in scoring and in test seeds. The v4 rows are secondary here; their unadjusted p-values (static PPO 1.3e-05, SAC 3.6e-06, TD3 0.052) do not change reading under a Holm adjustment over the run's own family.
+
+**Secondary, v3 sensitivity** (`results/v2_sensitivity_v3/secondary_holm.md`, Holm over 12 comparisons):
+- PPO minus the extended-search constant: static +0.084 [+0.049, +0.108], changes +0.189 [+0.015, +0.420], ood +0.038 [+0.021, +0.061], all Holm p < 0.01. A small residual advantage remains over this constant. In static and ood the extended constant sits at the Kd upper bound (2.0).
+- PPO minus the scenario-conditioned rule: static -0.080 [-0.128, -0.015], changes +0.007 [-0.070, +0.138], ood -0.158 [-0.241, -0.009]; none significant after Holm (p = 0.37). No evidence that the policy beats a simple non-learned rule, so no adaptation claim.
+- Extended constant minus original: changes +1.94 [+1.48, +2.21]; static and ood median CIs include zero. In `changes` almost all of the policy's gain over `best_constant` (+1.93) is the original-budget constant being poorly tuned.
+- In the comparison runs, v3 PPO still beats `best_constant` in `changes` (+1.93 [+1.73, +2.75]); in `ood` the median CI includes zero (+0.040 [-0.108, +0.308]).
+
+The header of `results/v2_sensitivity_v3/summary.md` says "post hoc": that is the script's fixed wording; this run of it was pre-specified (secondary). The Holm script was committed before the results were read.
+
+**Consequence:** version 1's headline RL result does not stand. The manuscript, README and findings page are to be corrected (phase 5).
+
+## Pre-specification of experiment v5 (written and committed before its training and before seeds 110000+ were run)
+
+- **Question:** with corrected scoring and a plant randomisation that spans the open motor constants (`plant=spanning`, docs/V2_PLAN.md P1, P2), does a residual PPO beat a *generously tuned* constant, and does it beat a non-learned scenario rule?
+- **Reference and baselines:** all derived on validation seeds 40000-40039 under the same environment. The residual reference is the extended-search constant of the `static` regime (Kp 27.28, Ki 0, Kd 1.085; `results/v5/residual_base.json`).
+- **Training:** `rl/ppo_v5.yaml`, PPO with the v3 hyperparameters, 5 seeds, 400k decisions; checkpoints selected on validation seeds 40000-40029; the reported seed is the one with the best validation return, per regime, as before.
+- **Test seeds:** 110000-110199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v5 PPO minus the extended-search constant, `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rules:** "learning helps beyond a well-tuned constant on this plant" only if that CI excludes zero in the positive direction and p < 0.05. Any wording about *adaptation* additionally requires beating the scenario-conditioned non-learned rule (same test).
+- **Secondary:** the other regimes; PPO minus the scenario rule; every training seed; the hindsight oracle (`compare_controllers.py`).
+- **No re-tuning** on 110000+. A negative result is reported as such.
+
+### Result of v5 (seeds 110000-110199, run once; training and evaluation at commit 4b336ae)
+
+**Primary:** validation-selected v5 PPO (`ppo_s4`) minus the extended-search constant, static, 187 feasible scenarios: median -0.139, 95 % CI [-0.202, -0.109], Wilcoxon p = 3.9e-18. **The policy is worse than the well-tuned constant. "Learning helps beyond a well-tuned constant on this plant" is not supported,** and so no adaptation wording is available either.
+
+**Secondary** (`results/v5_sensitivity/secondary_holm.md`, Holm over 11 comparisons; `results/v5_compare_*`):
+- PPO minus the extended constant: changes +0.029 [-0.226, +0.097] (median not distinguishable; the mean, -0.67, favours the constant), ood -0.030 [-0.131, -0.003].
+- PPO minus the scenario-conditioned rule: static -0.239 [-0.279, -0.202], changes -0.054 [-0.133, +0.014], ood -0.212 [-0.240, -0.172].
+- Every training seed is below `best_constant` (original budget) in static and ood by the median; in changes every seed is above it, but that constant is poorly tuned there (extended minus original: +0.61 [+0.37, +0.98]).
+- Hindsight oracle headroom over `best_constant`: static 17.6 %, changes 30.9 %, ood 21.8 % of |return| (a bound for constant tuning per scenario only).
+
+**Post hoc, validation seeds only** (`simulation/reward_gap_check.py`, `results/v5_reward_gap.md`): in static and changes, all five policies beat "zero action" (= the reference constant) on average under the *training* reward (which adds the in-band term, `w_band: 1.0`) and all five are worse than it, by the median, under the evaluation return (in `changes` their means are slightly better, so the picture there is mixed). Training did optimise something; it was not the quantity scored. v3 and v4 trained with the same extra term. This is an explanation to test, not a result: a run that trains on the evaluation reward would need its own pre-specification and unused test seeds. Nothing was re-run on 110000+.
+
+The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording of the script; this run was pre-specified.
+
+## Pre-specification of experiment v6 (written and committed before its training and before seeds 130000+ were run)
+
+- **Why, and how to read it:** the post-hoc check on v5 (`results/v5_reward_gap.md`, validation seeds) suggested that the policies optimised the in-band training term and not the scored return. v6 tests that. It is a further experiment on the same question, motivated by results already seen, and is to be read as such; v5's negative result stands whatever v6 shows.
+- **One change against v5:** training uses the scored reward (`w_band: 0`, `rl/ppo_v6.yaml`). Plant (`spanning`), reference gains, hyperparameters, 5 seeds, 400k decisions, checkpoint selection on validation seeds 40000-40029 and the choice of the reported seed per regime on 40000-40039 are as in v5.
+- **Baselines:** the extended-search constant and the scenario-conditioned rule are the cached v5 ones (derived on validation seeds only).
+- **Test seeds:** 130000-130199 (200 per regime), never used before. Run once.
+- **Primary:** validation-selected v6 PPO minus the extended-search constant, `static`, feasible scenarios, paired median return difference, 95 % bootstrap CI and Wilcoxon signed-rank.
+- **Decision rules:** "learning helps beyond a well-tuned constant on this plant" only if that CI excludes zero in the positive direction and p < 0.05. Wording about *adaptation* additionally requires beating the scenario-conditioned rule by the same test.
+- **Secondary (Holm within each results set):** the other regimes; v6 PPO minus the scenario rule; every training seed and the hindsight oracle (`compare_controllers.py`); the validation-selected v6 policy minus the validation-selected v5 policy on the same seeds (`simulation/paired_policies.py`), which measures the effect of the training reward.
+- **No re-tuning** on 130000+. A negative result is reported as such.
+
+### Result of v6 (seeds 130000-130199, run once; training and evaluation at commit 740d9a2)
+
+**Primary:** validation-selected v6 PPO (`ppo_s0`) minus the extended-search constant, static, 195 feasible scenarios: median +0.022, 95 % CI [+0.016, +0.032], Wilcoxon p = 1.5e-12 (mean +0.132). **The recorded criterion is met: by the rule, "learning helps beyond a well-tuned constant on this plant". The margin is small.**
+
+**Adaptation:** not supported. Policy minus the scenario-conditioned rule, static: median -0.106 [-0.151, -0.049], mean +0.173, p = 0.95.
+
+**Secondary** (`results/v6_sensitivity/secondary_holm.md`, Holm over 11; `results/v6_compare_*`):
+- PPO minus the extended constant: changes +0.040 [-0.011, +0.087] (Holm p = 1), ood +0.044 [-0.014, +0.068] (Holm p = 9.3e-4; the median interval includes zero).
+- PPO minus the scenario rule: changes +0.026 [-0.041, +0.079], ood -0.171 [-0.241, -0.065] by the median (mean +0.605, Holm p = 1).
+- Selected v6 minus selected v5 policy, same scenarios (`v6_minus_v5.md`, Holm over 3): static +0.140 [+0.118, +0.183], changes -0.004 [-0.072, +0.050], ood +0.016 [-0.021, +0.099]. Mean differences +0.318, +0.441, +0.742.
+- The frozen v5 policy on these new seeds is again below the extended constant (static -0.121 [-0.171, -0.094], `results/v6_ref_v5`).
+- Hindsight oracle headroom over `best_constant`: static 17.7 %, changes 29.3 %, ood 19.1 % of |return|.
+
+**Post hoc (not pre-specified), every training seed against the extended constant** (`simulation/seeds_vs_constant.py`, `results/v6_sensitivity/seeds_vs_ext.md`): static median differences +0.022 (selected), -0.047, -0.118, -0.052, -0.048; two of the four unselected seeds have intervals below zero; three of those four have a positive mean. The primary result holds for the policy that the pre-specified validation rule picked. It does not show that a training run reliably yields a policy above the constant by the median.
+
+**Reading:** v6 is a further experiment on the same question, designed after v5's results; v5 stays negative. No re-tuning was done on 130000+. The headers of `results/v6_sensitivity/summary.md` and `results/v6_ref_v5/summary.md` say "post hoc": fixed wording of the script.
+

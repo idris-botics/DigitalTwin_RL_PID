@@ -383,3 +383,39 @@ def test_legacy_profile_reproduces_the_committed_v3_confirmatory_rows(seed, ret)
         assert got == pytest.approx(ret, rel=1e-4)
     finally:
         set_scoring("corrected")
+
+
+# ------------------------------------------------------------------ spanning plant (docs/V2_PLAN.md P1, P2)
+def test_spanning_plant_covers_the_open_motor_constants_and_keeps_efficiency_physical():
+    from simulation.compare_controllers import make_env, set_plant
+
+    try:
+        set_plant("spanning")
+        for regime, eta_lo, eta_hi in (("static", 0.30, 0.90), ("ood", 0.20, 0.95)):
+            env = make_env(regime)
+            ks, etas = [], []
+            for s in range(150):
+                env.reset(seed=s)
+                m = env.twin.motor.p
+                assert m.Kt == m.Ke
+                ks.append(m.Kt)
+                etas.append(env.twin.gearbox.p.efficiency)
+            assert min(ks) < 2.2e-3 and max(ks) > 5.7e-3
+            assert eta_lo <= min(etas) and max(etas) <= eta_hi
+    finally:
+        set_plant("legacy")
+
+
+def test_spanning_nominal_is_what_the_observer_believes():
+    env = RL_PID_Env(randomize=False)
+    env.e["plant_profile"]  # legacy by default
+    assert env.plant_profile == "legacy"
+    from models.motors import load_base_config
+
+    cfg = load_base_config()
+    cfg["rl_env"]["plant_profile"] = "spanning"
+    s = RL_PID_Env(cfg, randomize=False, fixed_context=FIXED)
+    s.reset(seed=0)
+    n = cfg["rl_env"]["plant_spanning"]["nominal"]
+    assert s.twin.motor.p.Kt == s.twin.motor.p.Ke == n["K"] and s.twin.gearbox.p.efficiency == n["eta"]
+    assert cfg["base_motor"]["derived"]["method_c"]["Ke_V_s_per_rad"] == pytest.approx(6.366e-3)     # the active twin is untouched
