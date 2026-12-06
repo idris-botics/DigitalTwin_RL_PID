@@ -16,11 +16,15 @@ Started 2026-12-06 after the version 2 correction (docs/V2_PLAN.md). Everything 
 
 ## Phases
 
-| phase | branch | content |
-|---|---|---|
-| 7 | `exp/v7-many-seeds` | 20 more training seeds of the v6 configuration; pre-specified question "how often does a validation-selected policy beat the well-tuned constant?"; test seeds 140000+ |
-| 8 | `feat/bench-published-tuners` | benchmark harness: published tuning rules vs this repo's tuners on held-out zoo motors, same spec, same metrics |
-| 9 | `feat/universal-tuner` | one defined, non-dimensional tuning law with a few fitted meta-parameters, trained on some zoo motors, tested on held-out ones, compared with phase 8 |
-| 10 | `feat/cad-load` | load mass, centre of mass and inertia from a CAD mesh/STEP export (stepscribe-style report), feeding `tuning.loads.Load` |
+| phase | branch (PR) | content | status |
+|---|---|---|---|
+| 7 | `exp/v7-many-seeds` (#20) | 20 more training seeds of the v6 configuration; test seeds 140000+ | done: 7 of 20 seeds beat the well-tuned constant ("sometimes", Wilson 0.18-0.57); none beats the scenario rule |
+| 8 | `feat/bench-published-tuners` (#18) | published tuning rules vs the analytic stage on held-out zoo motors (2000-2099) | done: every published rule costs more; analytic stage meets the spec in 93 % of cases vs 47 % for the best rule (rules are spec-blind) |
+| 9 | `feat/universal-tuner` (#21, stacked on #18) | one five-parameter law fitted on motors 1000-1023, tested on 3000-3099 x 4 load families | done: cheaper than both comparators on free-inertia loads; gravity-arm cost advantage over Tyreus-Luyben not established; spec met in 93 % of cases |
+| 10 | `feat/cad-load` (#19) | load inertia, centre of mass and gravity moment from a closed CAD mesh | done (tooling; no experiment) |
+
+What the results say, in one place: a learned residual is sometimes slightly better than a well-tuned constant and never better than the simple rule; a defined, non-learned law can be made to beat the classical published rules on this synthetic benchmark. Both statements are simulation-only on the zoo generator.
+
+Next (not done): (1) bench identification of the real motor, because every ranking depends on an unvalidated model and the zoo shares its generator with the fit; (2) use the universal law as the base for any further learning (a residual on top of it, judged against it), with the rule written first; (3) relay-autotune and noise in the benchmark; (4) STEP input for the CAD load tool through an optional OpenCascade converter, after asking before installing anything.
 
 Needs hardware or a decision, not done here: bench identification of the real motor, promoting any parameter set, proprietary tool comparisons.
