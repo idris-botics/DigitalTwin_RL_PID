@@ -119,3 +119,16 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 
 **Reading:** v6 is a further experiment on the same question, designed after v5's results; v5 stays negative. No re-tuning was done on 130000+. The headers of `results/v6_sensitivity/summary.md` and `results/v6_ref_v5/summary.md` say "post hoc": fixed wording of the script.
 
+
+## Pre-specification of experiment v7 (written and committed before its training and before seeds 140000+ were run)
+
+- **Why, and how to read it:** v6 met its primary by +0.022 for one validation-selected training seed while the other four seeds were below the constant by the median (post hoc). That is a statement about five runs. v7 asks the question that matters for any claim: *how often does one training run of this configuration produce a policy above a well-tuned constant?* It is designed after seeing v6, and is a measurement of reliability, not a new attempt to find a winning policy.
+- **Change against v6:** none, except 20 NEW training seeds (10-29; v6 used 0-4). `rl/ppo_v7.yaml` equals `rl/ppo_v6.yaml` apart from the seed list (`tests/test_v7_setup.py`). Same plant (`spanning`), scored reward, 400k decisions, checkpoint selection per seed on validation seeds 40000-40029.
+- **Baselines:** the extended-search constant and the scenario-conditioned rule, cached from v5/v6 (derived on validation seeds only; copied into `results/v7_sensitivity/cache_static`). Neither depends on the policies.
+- **Test seeds:** 140000-140199, never used before, `static` regime only (the primary regime of v5/v6; no multiplicity from other regimes). Run once. Comparison run with `--oracle-candidates 8` (the oracle is not used in this analysis).
+- **Per-seed outcome:** the validation-selected checkpoint of the seed, minus the extended-search constant, paired on the feasible scenarios; SUCCESS if the median difference is positive and its 95 % bootstrap interval excludes zero.
+- **Primary:** the number of successes among the 20 seeds, with its Wilson 95 % interval (`simulation/many_seeds.py`, committed with this pre-specification and tested on synthetic data).
+- **Decision rule (fixed now):** 15 or more of 20 successes -> "training reliably yields a policy above the well-tuned constant on this plant" (Wilson lower bound above one half); 5 or fewer -> "training rarely does" (upper bound below one half); otherwise "sometimes". Whatever the count, a statement about *adaptation* additionally needs the policy to beat the scenario-conditioned rule, which is reported with the same success definition.
+- **Secondary, descriptive (no further decision rules):** distribution of per-seed median and mean differences; number of successes after Holm adjustment over 20; the v6 protocol repeated on four groups of five seeds (pick the highest validation return in each group, report whether it succeeded); Spearman correlation between a seed's validation return and its test median difference; success against the scenario rule.
+- **Not pooled:** the five v6 seeds were evaluated on seeds 130000+ and are reported separately; they are not added to the 20.
+- **No re-tuning** on 140000+. A negative or mixed result is reported as such; there is no second v7 run.
