@@ -55,24 +55,41 @@ def integrating_parameters(plant: LinearPlant) -> Tuple[float, float, float, flo
     return r, tau, theta, tau + theta
 
 
-def zn_closed_loop(plant: LinearPlant, spec: Load | None = None) -> Gains:
-    ku, tu = analytic.ultimate_gain(plant)
+def zn_closed_loop_ku(ku: float, tu: float) -> Gains:
     return ideal(0.6 * ku, tu / 2.0, tu / 8.0)
 
 
-def zn_some_overshoot(plant: LinearPlant, spec: Load | None = None) -> Gains:
-    ku, tu = analytic.ultimate_gain(plant)
+def zn_some_overshoot_ku(ku: float, tu: float) -> Gains:
     return ideal(0.33 * ku, tu / 2.0, tu / 3.0)
 
 
-def zn_no_overshoot(plant: LinearPlant, spec: Load | None = None) -> Gains:
-    ku, tu = analytic.ultimate_gain(plant)
+def zn_no_overshoot_ku(ku: float, tu: float) -> Gains:
     return ideal(0.2 * ku, tu / 2.0, tu / 3.0)
 
 
-def tyreus_luyben(plant: LinearPlant, spec: Load | None = None) -> Gains:
-    ku, tu = analytic.ultimate_gain(plant)
+def tyreus_luyben_ku(ku: float, tu: float) -> Gains:
     return ideal(ku / 2.2, 2.2 * tu, tu / 6.3)
+
+
+# the ultimate-gain rules as functions of the measured (Ku, Tu) only: what a relay-feedback autotuner feeds them
+ULTIMATE_RULES: Dict[str, Callable[[float, float], Gains]] = {
+    "zn_closed_loop": zn_closed_loop_ku, "zn_some_overshoot": zn_some_overshoot_ku, "zn_no_overshoot": zn_no_overshoot_ku, "tyreus_luyben": tyreus_luyben_ku}
+
+
+def zn_closed_loop(plant: LinearPlant, spec: Load | None = None) -> Gains:
+    return zn_closed_loop_ku(*analytic.ultimate_gain(plant))
+
+
+def zn_some_overshoot(plant: LinearPlant, spec: Load | None = None) -> Gains:
+    return zn_some_overshoot_ku(*analytic.ultimate_gain(plant))
+
+
+def zn_no_overshoot(plant: LinearPlant, spec: Load | None = None) -> Gains:
+    return zn_no_overshoot_ku(*analytic.ultimate_gain(plant))
+
+
+def tyreus_luyben(plant: LinearPlant, spec: Load | None = None) -> Gains:
+    return tyreus_luyben_ku(*analytic.ultimate_gain(plant))
 
 
 def zn_reaction_curve(plant: LinearPlant, spec: Load | None = None) -> Gains:
