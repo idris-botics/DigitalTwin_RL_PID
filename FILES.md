@@ -73,6 +73,52 @@ for the governing spec.
 | `autotune_policy_360.json` | Trained tiny-MLP policy weights produced by the script above, evaluated in plain JS by the visualizer page. |
 | `servo_pid_visualizer_360.html` | Self-contained (~15 MB) browser page: servo PID digital twin with the learned auto-tune policy embedded. Open directly in a browser. |
 
+## Group 4-5 additions
+| File | What it is |
+|---|---|
+| `environments/rl_pid_env.py`, `rl/ppo.yaml`, `rl/train_ppo.py`, `requirements-rl.txt` | Gymnasium PID-adaptation environment and SB3 training (outputs in git-ignored `models/rl/`). |
+| `simulation/compare_controllers.py`, `results/controller_comparison/` | Paired comparison of Tuned, legacy, ZN, bandit, random-search oracle and PPO. |
+| `pybullet_sim/`, `docs/pybullet_install_windows.md` | URDF generator, untested PyBullet wrapper, install record. |
+
+## Group 3B additions: bring your own motor
+
+| File | What it is |
+|---|---|
+| `motors/<id>/profile.yaml` (+ `datasheets/`) | Validated motor profiles (provenance, source, confidence on every field). `rmcs_3070` plus two synthetic examples. |
+| `models/motor_profile.py`, `models/derive.py`, `models/motors.py` | Profile schema and unit handling, derivation engine with intervals and conflicts, `--motor` resolution. |
+| `models/ingest.py`, `models/curves.py` | Datasheet ingestion with mandatory confirmation (text/CSV/PDF, OCR optional), curve digitiser. |
+| `loads/*.yaml`, `tuning/loads.py` | Load and task definitions; torque-infeasible loads are rejected with numbers. |
+| `tuning/` | `linear.py` (margins, noise), `analytic.py`, `optimize.py`, `recommend.py`, `tiers.py`, `closing.py` (identification to profile, relay refinement), `report.py`, `export.py`, `zoo.py`. |
+| `dtrl/` | Command-line interface (`python -m dtrl ...`). |
+| `tools/precompute_recommendations.py`, `tools/run_zoo.py` | Stored Tier 1 recommendations for the browser; the synthetic motor-zoo evaluation. |
+| `docs/motors.md`, `docs/onhardware_tuning.md` | User guide and the Tier 3 relay protocol. |
+
+## Group 3 additions: simulation programme and validation tooling
+
+| File | What it is |
+|---|---|
+| `simulation/simulate_pid.py` | Fixed-PID test sequence; writes CSV/MD tables, raw logs in the project schema, four figures and a manifest. |
+| `simulation/sensitivity.py` | One-at-a-time, Morris and Ke/Kt sensitivity study plus an RL robustness preview. |
+| `simulation/compare_parameter_sets.py` | Datasheet consistency and closed-loop effect of every parameter set; regenerates the numbers in `docs/parameter_derivation.md`. |
+| `simulation/rawlog.py`, `simulation/plotstyle.py` | Raw-log schema + manifests; one fixed colour/style per method. |
+| `validation/` | `load_bench_csv.py` (loader + sanity checks), `identify.py` (identifiability-aware fit), `compare.py` (metrics, pass/fail), `synthetic.py` (known-truth test data), `report_template.md`. |
+| `docs/` | `validation_plan.md`, `parameter_derivation.md`, `ARCHITECTURE.md`, `GLOSSARY.md`, `FOLLOWUPS.md`. |
+| `results/` | Committed outputs of the scripts above (large raw logs are git-ignored and regenerable). |
+| `pyproject.toml` | ruff and mypy configuration (lenient). |
+
+## Group 2 additions: shared plant, joint model, generated config
+
+| File | What it is |
+|---|---|
+| `models/joint.py`, `models/disturbances.py` | Joint load model (point-mass payload + optional thin-rod arm inertia, gravity in a vertical plane with 0 deg = hanging, viscous + smooth Coulomb friction, disturbance hook). Every term defaults to OFF. Backlash/compliance are marked TODO. |
+| `models/factory.py` | `build_twin_from_config`: the one place that wires motor, gearbox, joint, encoder, PID and the optional driver current limit from the YAML. |
+| `tools/generate_js_config.py` | Generates `autotune_360/config.generated.js` from the YAML and keeps the copies of it and of `physics.js` inlined in the HTML in sync (`--check` for tests). |
+| `autotune_360/physics.js`, `config.generated.js` | Browser physics core and its generated constants; also loaded headlessly by `tools/run_scenarios.js` for the cross-implementation tests. |
+| `tests/scenarios.json` | 16 canonical scenarios run through the Python twin, the trainer's batch simulator, the browser JS physics and the Qt compute path. |
+| `tests/test_base_code_oracle.py` | Runs the ORIGINAL (base) code from `html/` (or git commit ffd4835) as an oracle: the refactored physics and trainer must reproduce it. |
+| `tests/gui/` | Qt demo regression on a real display (`DTRL_QT_GUI=1`). |
+| `html/` | Untracked, frozen copies of the original files (byte-identical to commit ffd4835). Kept as the reference base code; not edited and not scanned by the constant-hardcoding test. |
+
 ## `models/feasibility.py` and `tests/` — added in the improvement pass (Task 0, G1)
 
 | File | What it is |
