@@ -1,0 +1,27 @@
+{
+  "plant": "spanning",
+  "regime": "static",
+  "validation_seeds": [
+    40000,
+    40039
+  ],
+  "original_budget": {
+    "gains": [
+      29.587870536858457,
+      0.017634071632552723,
+      1.0532531409907815
+    ],
+    "val_return": -6.8252458909501,
+    "evaluations": 58
+  },
+  "extended": {
+    "gains": [
+      27.27933466197124,
+      0.0,
+      1.0846792096832092
+    ],
+    "val_return": -6.817590552747878,
+    "evaluations": 251
+  },
+  "commit": "c5b0b29b3f4b92d59abc53fb391c28c0438e1866"
+}
