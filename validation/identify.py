@@ -21,7 +21,6 @@ The result never overwrites the active configuration: ``write_candidate_yaml`` w
 
 from __future__ import annotations
 
-import datetime as _dt
 import hashlib
 import math
 import pathlib
@@ -38,7 +37,8 @@ from validation.synthetic import simulate_open_loop
 PARAMS = ("R", "Ke", "Kt", "Jm", "Bm")
 DEFAULT_BOUNDS = {"R": (0.2, 20.0), "Ke": (1e-4, 5e-2), "Kt": (1e-4, 5e-2), "Jm": (1e-8, 1e-4), "Bm": (1e-8, 1e-4)}
 NULL_LEAK_TOL = 1e-3          # a parameter axis with more than this much weight in the null space is "unidentifiable" (identifiable ones are ~1e-8)
-RANK_TOL = 1e-3               # singular values below RANK_TOL * largest are treated as zero
+RANK_TOL = 1e-9               # singular values below RANK_TOL * largest are numerically zero
+MIN_SINGULAR = 1.0            # with noise-weighted residuals 1/s is the 1-sigma log-uncertainty: s < 1 means over 100 % uncertain = not determined
 
 
 @dataclass
@@ -64,8 +64,8 @@ class IdentResult:
     null_space: List[str]              # human-readable null-space directions
     combinations: List[dict]           # well-determined log-parameter combinations
     theta_hat: Dict[str, float]        # the optimiser's full parameter vector (NOT to be reported for non-identifiable entries)
-    log_cov: np.ndarray = field(repr=False, default=None)
-    null_basis: np.ndarray = field(repr=False, default=None)    # columns span the undetermined log-parameter directions
+    log_cov: Optional[np.ndarray] = field(repr=False, default=None)
+    null_basis: Optional[np.ndarray] = field(repr=False, default=None)    # columns span the undetermined log-parameter directions
     free: Sequence[str] = ()
     notes: List[str] = field(default_factory=list)
 
@@ -134,16 +134,17 @@ def identify(runs: Sequence[Run], cfg: dict, *, free: Sequence[str] = PARAMS, fi
     for _ in range(max(n_starts - 1, 0)):
         x0s.append(np.clip(x0s[0] + rng.uniform(-1.5, 1.5, len(free)), lo, hi))
 
-    best = None
+    best = None  # least_squares result with the lowest cost
     for x0 in x0s:
         sol = least_squares(resid, x0, bounds=(lo, hi), x_scale=1.0, method="trf", max_nfev=200, xtol=1e-10, ftol=1e-10)
         if best is None or sol.cost < best.cost:
             best = sol
+    assert best is not None
     x = best.x
     J = best.jac
     n_obs = len(best.fun)
     U, s, Vt = np.linalg.svd(J, full_matrices=False)
-    keep = s > RANK_TOL * s[0]
+    keep = (s > RANK_TOL * s[0]) & (s > MIN_SINGULAR)      # a direction counts as determined if it is not numerically null AND its uncertainty is below 100 %
     rank = int(np.sum(keep))
     Vr, sr = Vt[keep].T, s[keep]
     Vn = Vt[~keep].T if (~keep).any() else np.zeros((len(free), 0))

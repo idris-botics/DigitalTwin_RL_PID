@@ -1,0 +1,78 @@
+{
+  "algo": "ppo",
+  "seed": 2,
+  "pre_validation_prototype": true,
+  "hyperparameters": {
+    "policy": "MlpPolicy",
+    "net_arch": [
+      64,
+      64
+    ],
+    "learning_rate": 0.0001,
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "log_std_init": -1.0
+  },
+  "common": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "total_timesteps": 400000,
+    "eval_freq": 10000,
+    "n_eval_episodes": 30,
+    "save_checkpoints": true,
+    "env": {
+      "action_mode": "residual",
+      "n_stack": 1,
+      "change_prob": {
+        "payload": 0.3,
+        "target": 0.3
+      },
+      "rl_env_overrides": {
+        "plant_profile": "spanning",
+        "reward": {
+          "w_band": 1.0
+        },
+        "residual": {
+          "base": {
+            "Kp": 27.28,
+            "Ki": 0.0,
+            "Kd": 1.085
+          },
+          "span": 2.0,
+          "ki_add": 20.0
+        }
+      }
+    }
+  },
+  "total_timesteps": 400000,
+  "runtime_s": 1286.9,
+  "commit": "4b336ae50d5bacd44d2e696c7d02f7f7bece916e",
+  "config_sha256": "b09232e9b765d7b9c4735c157f7456d6f736ac270b1e87ac42ba3171e1e4c19c",
+  "software": {
+    "python": "3.12.10",
+    "numpy": "2.4.2",
+    "torch": "2.14.1+cpu",
+    "stable_baselines3": "2.9.0",
+    "platform": "Windows AMD64"
+  },
+  "policy_files_sha256": {
+    "best_model.zip": "8b885167602d519ac28227b9f6e109680c8c8db5aa563b8fc37a89336f734a1f",
+    "final_model.zip": "b92fef9985fc8f69a99c9ba737306a37b2f364c4a1c6c8092d13a64235036725",
+    "selected_model.zip": "a884b3961ba4f4e9737b4812772ccc3a82d2b0afeb1e7ba762f229e1e8d68497"
+  },
+  "selected_checkpoint": {
+    "step": 400000,
+    "sha256": "a884b3961ba4f4e9737b4812772ccc3a82d2b0afeb1e7ba762f229e1e8d68497",
+    "val_mean": -9.544023947796484
+  }
+}

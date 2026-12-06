@@ -27,14 +27,61 @@ for a PyBullet installation caveat on some platforms.
 
 ## Current status
 
-**Phases 5–9 minimally combined** (gearbox, bare output shaft with no arm
-yet, encoder, fixed PID, closed-loop digital twin simulation), on top of
-**Phase 4** (DC motor ODE). Phase 10 (CAD visualization) brought forward in
-minimal, visualization-only form — see the demo section below. **Not yet
-implemented:** a real arm/payload (Phase 6 proper — needs physical specs),
-PyBullet-integrated physics (Phase 10's actual physics engine — the CAD demo
-is render-only, no PyBullet), Gymnasium environment / RL (Phase 13+). Full
-parameter provenance and open flags: [`datasheet/parameter_table.md`](datasheet/parameter_table.md).
+Everything below is a **preliminary** physics-based twin built from datasheet-derived parameters; **nothing has been validated on hardware**, and the RL tuner is a **pre-validation prototype**.
+
+| Phase (master prompt section 21) | Status |
+|---|---|
+| 1-3 Requirements, datasheet extraction, parameter derivation | Done. Three conflicting derivations are kept and analysed (`docs/parameter_derivation.md`); alternative sets `method_d*` are inactive |
+| 4 DC motor ODE | Done (RK4 with automatic sub-stepping for L > 0) |
+| 5 Gearbox | Done (ideal by default; opt-in backlash and direction-dependent efficiency, `docs/v2_control.md`; compliance not modelled) |
+| 6 Joint / arm / payload | Done: inertia, gravity, friction, disturbances, optional driver current limit (all OFF by default) |
+| 7 Encoder | Done (quantisation, optional noise) |
+| 8 Fixed PID | Done (saturation, anti-windup, filtered D) |
+| 9 Closed-loop twin | Done, cross-checked across four implementations |
+| 10 PyBullet | Not installable on the dev machine (no wheel, no compiler): see `docs/pybullet_install_windows.md`; URDF generator tested, wrapper untested |
+| 13-14 Gymnasium env + RL | `environments/rl_pid_env.py`, `rl/train_ppo.py`; details in `docs/rl_findings.md`. **Correction (2026-12-05): the earlier claim that a residual PPO beats a tuned constant by about 0.5-0.6 median return is withdrawn.** The scoring had charged that constant 0.325 return per episode for a change with no physical effect. Re-evaluated with corrected scoring on unused seeds, the primary difference is +0.20 [-0.03, +0.35]. A retrained policy on a wider plant randomisation (v5) is worse than a well-tuned constant: -0.14 [-0.20, -0.11]. The same design trained on the scored return (v6) is slightly better than it, +0.022 [+0.016, +0.032] for the validation-selected training seed, not for the other four by the median, and it does not beat a simple load-conditioned rule. Simulation only, pre-validation |
+| 11 Validation | Plan, loader, identification and comparison tooling done (`docs/validation_plan.md`, `validation/`); **no real data yet** |
+| 12 Load / disturbance variation | Done in the twin (joint model, sensitivity study) |
+| 13-16 Gymnasium env, RL-PID, comparison | See the status notes in `CHANGELOG.md` (pre-validation prototype) |
+| 17-18 Sim-to-real prep, real-motor validation | Not started (needs hardware) |
+
+Open datasheet flags (model number, whether 7.5 A is stall current, whether 27.18 kg.cm is a theoretical or practical rating) are listed in [`datasheet/parameter_table.md`](datasheet/parameter_table.md) and decide which parameter set is plausible.
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+pytest tests                                              # about a minute
+PYTHONPATH=. python simulation/simulate_pid.py            # fixed-PID test sequence -> results/
+PYTHONPATH=. python simulation/sensitivity.py --smoke     # sensitivity study (drop --smoke for the full run)
+PYTHONPATH=. python simulation/compare_parameter_sets.py  # datasheet consistency of every parameter set
+PYTHONPATH=. python simulation/cad_pid_visualizer.py      # 3D demo (needs a display and PyQt5)
+python -m http.server --directory autotune_360 8000       # browser twin: http://127.0.0.1:8000/servo_pid_visualizer_360.html
+python tools/generate_js_config.py                        # after editing config/motor_parameters.yaml
+```
+
+## Bring your own motor
+
+`python -m dtrl motor add --input datasheet.pdf --id my_motor` imports a datasheet (you confirm every value), `motor derive` shows the derived model with intervals and datasheet conflicts, `tune` recommends PID gains for a load (with tier label, uncertainty bands, margins and a report), `export` writes Python/C/Arduino controller code. The browser page has a motor dropdown. Details, tiers and limits: [`docs/motors.md`](docs/motors.md). Every recommendation is labelled **Tier 1 (datasheet estimate, preliminary)** until bench data exists.
+
+## Results (all simulated, preliminary)
+
+![Fixed-PID test sequence](results/pid_sequence_angle.png)
+*Fixed-PID test sequence on the twin (`results/pid_test_sequence.md`): saturation-limited rise, D damps, I only adds overshoot on a bare shaft.*
+
+![Datasheet consistency](results/parameter_sets/fig_datasheet_consistency.png)
+*Predicted / datasheet for each parameter set: no set matches every datasheet figure (`docs/parameter_derivation.md`).*
+
+![Sensitivity](results/sensitivity/sensitivity_tornado.png)
+*One-at-a-time sensitivity; Morris ranking says measure Jm, R and Kt first for a bare shaft, and eta, R, Ke for a loaded arm (`results/sensitivity/sensitivity_table.md`).*
+
+## Limitations (read before trusting any number)
+
+- Plant parameters are derived from an incomplete, internally inconsistent datasheet; Jm and Bm are order-of-magnitude placeholders; L is neglected; the gearbox is ideal. The choice between the parameter sets moves bare-shaft overshoot from 0 to 24 percentage points.
+- No hardware data exists. "Validated" may be used only for quantities that pass the thresholds in `docs/validation_plan.md` on real data.
+- The RL tuner was trained on this unvalidated twin and is a pre-validation prototype.
+- The motor validates the **methodology only**; nothing here applies to an industrial (ABB-class) joint.
 
 ## Folder structure
 
@@ -52,9 +99,9 @@ DigitalTwin_RL_PID/
 ├── controllers/
 │   └── pid.py               # fixed-gain PID: saturation, anti-windup, filtered D
 ├── simulation/              # phase-by-phase check scripts + demos (see below)
-├── pybullet/                # planned, not created yet — Phase 10 proper
-├── environments/            # planned, not created yet — Phase 13, Gymnasium env
-├── rl/                      # planned, not created yet — Phase 14+
+├── pybullet_sim/            # URDF generator (tested) + untested PyBullet wrapper; pybullet itself not installable here
+├── environments/            # RL_PID_Env (Gymnasium), pre-validation prototype
+├── rl/                      # train_ppo.py (PPO/SAC/TD3 via SB3), ppo.yaml; needs requirements-rl.txt
 ├── validation/              # planned, not created yet — Phase 11
 ├── results/                 # generated plots/data — gitignored, not source of truth
 └── reference/
@@ -164,8 +211,9 @@ A small numpy REINFORCE policy that picks Kp/Ki/Kd for a given payload and targe
 | RL auto-tune | **0.539** | **94.7 %** | 1.263 | 80.8 % |
 | "Tuned" preset 15/0/0.3 | 0.925 | 72.2 % | 1.632 | 60.8 % |
 | Legacy default 5/20/0.05 | 1.712 | 44.9 % | 2.245 | 38.0 % |
+| Best constant gains 50/105/1.54 (chosen on validation contexts, `tools/add_best_constant_row.py`) | 0.591 | 94.7 % | 1.307 | 80.6 % |
 
-Lower cost is better. Source: `autotune_360/autotune_policy_360.meta.json` (seed 0, 300 iterations). Training samples only contexts with margin at least 1.2; contexts with margin in [1.0, 1.2) ("marginal", about 3 % of raw draws) are outside the training distribution and the policy is weaker there (cost 2.66, 46 % within 2 % on a 400-context marginal-band check, versus 4.20 / 1.5 % for the Tuned preset). See `autotune_360/README.md` for regeneration.
+**Reading the table honestly:** one well-chosen constant setting, found by search on separate validation contexts, already reaches the same share within 2 % of the target as the RL policy (94.7 %) at a cost only about 9 % higher (0.591 vs 0.539). The policy's advantage over "a good global setting" is therefore small on this metric; its large advantage is over the Tuned and Legacy presets, which were not optimised for this context distribution. Lower cost is better. Source: `autotune_360/autotune_policy_360.meta.json` (seed 0, 300 iterations). Training samples only contexts with margin at least 1.2; contexts with margin in [1.0, 1.2) ("marginal", about 3 % of raw draws) are outside the training distribution and the policy is weaker there (cost 2.66, 46 % within 2 % on a 400-context marginal-band check, versus 4.20 / 1.5 % for the Tuned preset). See `autotune_360/README.md` for regeneration.
 
 ## Known issues / platform notes
 
