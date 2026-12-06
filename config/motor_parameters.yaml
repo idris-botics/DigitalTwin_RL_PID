@@ -196,6 +196,24 @@ rl_env:
   #  Kd <= 2: Kd 5 amplifies encoder noise to 0.36 V rms (0.15 V rms at Kd 2, 0.05 V rms at the Tuned 0.3); Ki may be 0 (see ki_seed).
   gain_bounds: {Kp: [0.5, 50.0], Ki: [0.0, 200.0], Kd: [0.005, 2.0]}
   ki_seed: 0.5                       # a zero Ki rises to this value on a positive Ki action (multiplication cannot leave 0); below it Ki snaps to 0
+  # Plant randomisation (docs/V2_PLAN.md P1, P2). "legacy" = sensitivity_ranges around the active set, as in v2-v4: one shared K from the Kt
+  # range and an efficiency clipped at 1.0. "spanning" covers every motor constant still open in docs/parameter_derivation.md and keeps the
+  # gearbox efficiency physical. Neither promotes a parameter set: the active twin stays method_c until bench data exists.
+  plant_profile: legacy
+  plant_spanning:
+    nominal: {R: 1.6, K: 3.5e-3, Jm: 5.0e-7, Bm: 1.5e-6, eta: 0.60}      # ASSUMED centre: what feasibility, observation scaling and ZN believe
+    ranges:                                                              # ASSUMED; [lo, hi, uniform | log]
+      R: [1.28, 1.92, uniform]       # CALCULATED +-20 %
+      K: [1.6e-3, 7.6e-3, log]       # method_a/c Kt 1.97e-3 ... method_c Ke 6.37e-3, each about +-20 %
+      Jm: [1.67e-7, 1.5e-6, log]     # order of magnitude, as legacy
+      Bm: [3.3e-7, 3.0e-6, log]      # includes the 2.4e-6 of the method_d family
+      eta: [0.30, 0.90, uniform]     # fitted 0.32-0.35 (method_d, d3) up to typical 0.70-0.85
+    ood_ranges:
+      R: [0.96, 2.40, uniform]
+      K: [1.2e-3, 9.5e-3, log]
+      Jm: [1.1e-7, 2.25e-6, log]
+      Bm: [2.2e-7, 4.5e-6, log]
+      eta: [0.20, 0.95, uniform]
   # Scoring behaviour (docs/V2_PLAN.md S1-S4). These are the corrected values; `--scoring legacy` in the comparison scripts restores v2-v4.
   scoring:
     ki_snap: on_decrease             # snap Ki below ki_seed to 0 only when an action lowers it

@@ -34,7 +34,7 @@ def p_fmt(p: float) -> str:
 def main_table(key: str, fname: str, caption: str, label: str) -> None:
     c = Comparison(key)
     hol = c.holm_table()
-    lines = [r"\begin{table*}[t]", r"\centering", r"\small", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
+    lines = [r"\begin{table*}[t]", r"\centering", r"\small", rf"\caption{{{caption} Original scoring; superseded where it compares with the best constant.}}", rf"\label{{{label}}}",
              r"\begin{tabular}{llrrrrrr}", r"\toprule",
              r"Regime & Controller & Return, mean $\pm$ SD & $\Delta$ median [95\,\% CI] & $\Delta$ mean [95\,\% CI] & IQR of $\Delta$ & $p_{\mathrm{Holm}}$ & Success (desc.)\\",
              r"\midrule"]
@@ -64,7 +64,7 @@ def main_table(key: str, fname: str, caption: str, label: str) -> None:
 def infeasible_table() -> None:
     c = Comparison("v3_conf")
     lines = [r"\begin{table}[t]", r"\centering", r"\small",
-             r"\caption{Infeasible scenarios (torque margin $<1$ at any point), confirmatory seeds 60000--60099: mean return. No controller can hold these targets; "
+             r"\caption{Infeasible scenarios (torque margin $<1$ at any point), confirmatory seeds 60000--60099, original scoring: mean return. No controller can hold these targets; "
              r"differences are not evidence of better control.}", r"\label{tab:infeasible}",
              r"\begin{tabular}{lrrrr}", r"\toprule", r"Controller & static & changes & ood & \\", r"\midrule"]
     ns = {reg: int((~c.feasible(reg)).sum()) for reg in REGIMES}
@@ -77,7 +77,7 @@ def infeasible_table() -> None:
 
 def v4_table() -> None:
     lines = [r"\begin{table*}[t]", r"\centering", r"\small",
-             r"\caption{Experiment v4 (smaller residual range; PPO, SAC, TD3), unseen seeds 70000--70099, feasible scenarios. Paired return difference to the best constant for the "
+             r"\caption{Original scoring (superseded, Table~\ref{tab:correction}). Experiment v4 (smaller residual range; PPO, SAC, TD3), unseen seeds 70000--70099, feasible scenarios. Paired return difference to the best constant for the "
              r"validation-selected seed: median [95\,\% CI] / mean [95\,\% CI] / IQR, and the three per-seed medians. $p_{\mathrm{Holm}}$ over the secondary family of each algorithm.}",
              r"\label{tab:v4}", r"\begin{tabular}{llrrrr}", r"\toprule",
              r"Algorithm & Regime & $\Delta$ median [95\,\% CI] & $\Delta$ mean [95\,\% CI] & IQR & per-seed medians (s0/s1/s2)\\", r"\midrule"]
@@ -123,7 +123,7 @@ def hparam_table() -> None:
 def v2_table() -> None:
     c = Comparison("v2")
     lines = [r"\begin{table}[t]", r"\centering", r"\small",
-             r"\caption{Experiment v2 (unconstrained multiplicative actions), training seeds 0--4: evaluation return peaks early and degrades, and the final gains pile up at the bounds "
+             r"\caption{Original scoring. Experiment v2 (unconstrained multiplicative actions), training seeds 0--4: evaluation return peaks early and degrades, and the final gains pile up at the bounds "
              r"(share of feasible static scenarios with Ki at its maximum / Kp at its maximum).}", r"\label{tab:v2}",
              r"\begin{tabular}{rrrrrr}", r"\toprule", r"Seed & peak (step) & final & drop & Ki at max & Kp at max\\", r"\midrule"]
     import json
