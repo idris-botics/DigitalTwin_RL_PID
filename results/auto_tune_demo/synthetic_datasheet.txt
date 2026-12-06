@@ -1,0 +1,12 @@
+zoo_5001 geared DC motor
+Voltage 6 V
+Gear ratio 19:1
+Base motor
+No-load speed 3370 rpm
+No-load current 0.723 A
+Terminal resistance 0.457 ohm
+Stall current 13.1 A
+Stall torque 29.9 oz.in
+Efficiency 58 %
+Weight 162 g
+Encoder 360 ppr
