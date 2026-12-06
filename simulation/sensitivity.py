@@ -53,6 +53,7 @@ import yaml  # noqa: E402
 
 from models.factory import build_twin_from_config  # noqa: E402
 from models.joint import Joint, JointParams  # noqa: E402
+from models.motors import DEFAULT_MOTOR, add_motor_argument, get_cfg, motor_from_argv  # noqa: E402
 from simulation import rawlog  # noqa: E402
 from simulation.metrics import all_metrics  # noqa: E402
 
@@ -93,7 +94,8 @@ def nominal(cfg: dict) -> dict:
     sc = cfg["simulation"]["active_electrical_scenario"]
     d, e = cfg["base_motor"]["derived"][sc], cfg["base_motor"]["estimated"]
     return {"V_supply": cfg["supply"]["V_rated"], "R": d["R_ohm"], "Kt": d["Kt_Nm_per_A"], "Ke": d["Ke_V_s_per_rad"],
-            "Jm": e["Jm_kgm2"], "Bm": e["Bm_Nms_per_rad"], "eta": cfg["gearbox"]["efficiency"], "L": e["L_H"],
+            "Jm": e["Jm_kgm2"], "Bm": d.get("Bm_Nms_per_rad", e["Bm_Nms_per_rad"]),
+            "eta": d.get("gearbox_efficiency", cfg["gearbox"]["efficiency"]), "L": e["L_H"],
             "delay_steps": cfg.get("driver", {}).get("delay_steps", 0)}
 
 
@@ -115,8 +117,12 @@ def perturbed_cfg(cfg: dict, values: dict) -> dict:
             e["Jm_kgm2"] = float(v)
         elif k == "Bm":
             e["Bm_Nms_per_rad"] = float(v)
+            if "Bm_Nms_per_rad" in d:
+                d["Bm_Nms_per_rad"] = float(v)
         elif k == "eta":
             c["gearbox"]["efficiency"] = float(v)
+            if "gearbox_efficiency" in d:
+                d["gearbox_efficiency"] = float(v)
         elif k == "L":
             e["L_H"] = float(v)
         elif k == "delay_steps":
@@ -149,7 +155,7 @@ def finite(m: dict, t_end=2.0) -> dict:
 def oat_cases(cfg: dict) -> list:
     """List of (parameter, level label, parameter values dict) around the nominal set."""
     nom = nominal(cfg)
-    cases = [("nominal", "nominal", {})]
+    cases: list = [("nominal", "nominal", {})]
     for p in ("R", "Kt", "Ke", "Jm", "Bm", "eta"):
         for lv in REL_LEVELS:
             v = nom[p] * (1.0 + lv)
@@ -426,8 +432,9 @@ def ke_kt_statement(fixed_rows, mc, cfg, oat_rows):
 
 
 def main(argv=None):
-    cfg = load_config()
+    cfg = get_cfg(motor_from_argv(argv))
     ap = argparse.ArgumentParser(description="Sensitivity analysis of the preliminary twin.")
+    add_motor_argument(ap)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--morris-r", type=int, default=30, help="Morris trajectories")
     ap.add_argument("--mc-n", type=int, default=100, help="Monte-Carlo samples for the Ke/Kt comparison")
@@ -474,11 +481,16 @@ def main(argv=None):
     files.append(p)
 
     print("RL robustness preview ...", flush=True)
-    gains, rl_rows = run_rl_robustness(cfg, a.t_end, max_cases=7 if a.smoke else 0)
+    if a.motor != DEFAULT_MOTOR:
+        # the committed policy was trained for the reference motor only; it says nothing about other motors
+        gains = {"RL policy (committed)": TUNED, "Tuned preset": TUNED, "Legacy default": LEGACY}
+        rl_rows = [dict(controller="n/a", Kp=0.0, Ki=0.0, Kd=0.0, parameter="n/a", level="n/a", overshoot_pct=0.0, settle_s=0.0,
+                        iae_deg_s=0.0, peak_current_A=0.0, sse_deg=0.0, within_2pct=0)]
+    else:
+        gains, rl_rows = run_rl_robustness(cfg, a.t_end, max_cases=7 if a.smoke else 0)
     p = out / "sensitivity_rl_robustness.csv"; write_csv(p, rl_rows); files.append(p)
 
     rank = ranking(mo, oat_rows)
-    nom = next(r for r in oat_rows if r["parameter"] == "nominal")
     top3 = [n for n, _ in rank[:3]]
     md = ["# Sensitivity analysis (preliminary twin, simulated)", "",
           f"Tuned gains {TUNED}, 90 deg step, {_COND['name']}, parameter set `{cfg['simulation']['active_electrical_scenario']}`, seed {a.seed}, "
