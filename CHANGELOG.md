@@ -16,6 +16,7 @@
 - **v6: v5 trained on the scored return, pre-specified (seeds 130000-130199).** PPO minus the well-tuned constant, static: +0.022 [+0.016, +0.032], which meets the
   recorded criterion by a small margin. The load-conditioned rule is not beaten by the median (no adaptation claim), and by the median the four unselected training
   seeds are below the constant (post hoc). New: `simulation/paired_policies.py`, `simulation/seeds_vs_constant.py`.
+- **CAD load import** (`tuning/cad_load.py`, `python -m tuning.cad_load`): mass, centre of mass, inertia about the joint axis and the holding-torque lever from a closed CAD mesh (STL/OBJ/GLB/PLY), every number labelled MEASURED / GIVEN / ASSUMED / LIKELY, replaced by the equivalent point mass the tuners use and optionally written as `loads/<id>.yaml`. Units are never guessed, STEP is refused with an instruction, open meshes are flagged. Inspired by the measured-versus-inferred separation of CAD-review tools; no new dependency.
 - **Correction of public claims:** manuscript (new correction and v5 sections, earlier results marked superseded; `paper/correction.py`), README status row, `docs/rl_findings.md`, claims traceability.
 
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
