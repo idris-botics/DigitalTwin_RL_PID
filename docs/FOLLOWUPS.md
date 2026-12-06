@@ -68,6 +68,25 @@ Recommendation: **C for development plus B for sharing**. C removes the embedded
 22. **Sensitivity study recommends different first measurements for bare and loaded conditions** (Jm, R, Kt versus eta, R, Ke); the loaded run uses 1 kg x 10 cm with gravity. Ke and Kt are ranked separately although an ideal motor has Ke = Kt: measure them as one constant K first.
 23. **Method_d family are all inactive**; the single decisive measurement is the low-voltage locked-rotor test with a torque arm (`docs/parameter_derivation.md`, `docs/validation_plan.md` T2).
 
+## Found during Group 3B
+
+24. **Browser cannot add motors**: new profiles are added with `python -m dtrl motor add`, then `tools/generate_js_config.py` (and `tools/precompute_recommendations.py` for a stored recommendation) refresh the page. A paste-a-profile box in the browser would need the derivation engine in JavaScript.
+25. **The batch optimiser ignores command delay and joint friction**; final gains are re-checked in the full twin. Adding delay to `simulate_batch` would let the optimiser see it.
+26. **Zoo calibration depends on its generation assumptions** (rotor inertia log-normal sigma 0.6 around the mass-based approximation, Coulomb friction and inductance zero in the true plants). A real motor can violate them.
+27. **Gain scheduling** across the payload range (G3B.5.5) is not implemented; the recommender returns one robust set per load. The bandit tuner exists only for the reference motor.
+28. **Trajectory types other than step** (ramp, trapezoid, sinusoid) are rejected by `tuning/loads.py` with a clear message.
+29. **PDF/OCR extraction is regex based**; unusual datasheet layouts need the confirmation table (or a hand-written YAML). A language model could assist but would have to treat the datasheet text as untrusted data and keep the confirmation step.
+30. **`dtrl motor add` writes into `motors/`** (or `DTRL_MOTORS_DIR`); the profile hash in stored recommendations goes stale when a profile changes (`tests/browser/test_motor_ui.py` detects it).
+
+## Found during Groups 4-5
+
+31. **v2 PPO did not match a tuned constant** (gains at 50/200/2, instability); **v3 residual PPO beats it modestly** (see `docs/rl_findings.md`) but needs confirmation on fresh test seeds. Still untried: reward closer to the metrics (settling, overshoot), a smaller action space (e.g. only Kp/Kd scale), SAC/TD3, `n_stack > 1`, longer training, or removing the gain-change/effort terms that may favour saturation. Until then the RL adaptation claim is unsupported. **Update 2026-12-05:** the "v3 beats it" part is withdrawn (scoring defect); v6 (trained on the scored return) meets its pre-specified criterion by a small, seed-dependent margin; see the correction at the top of `docs/rl_findings.md`.
+35. **Infeasible scenarios dominate return variance**: 6-11 % of test scenarios are infeasible (including after a payload change, e.g. seed 50046: 0.84 kg at 134 deg, margin 0.68) and are now reported separately.
+36. **PyBullet code is untested** here; the Linux CI job `pybullet` is the first real test. Check its result.
+32. **Heavy-tailed returns in the `changes` regime** (std 80-100): Wilcoxon and bootstrap CIs disagree there; report medians too.
+33. **Comparison trained policies are not committed** (`models/rl/` ignored, trained with torch 2.14 CPU, SB3 2.9.0); `results/controller_comparison/` regenerates from them.
+34. **PyBullet unverified**: needs MSVC Build Tools, conda-forge or WSL2.
+
 ## Paper-readiness constraints to honour in Groups 2-4 (from `PAPER_PREPARATION_PROMPT.md`, not yet enacted)
 
 The paper effort needs the software to produce auditable, regenerable data. Keep these in mind while building the improvement work, so nothing has to be retrofitted:
