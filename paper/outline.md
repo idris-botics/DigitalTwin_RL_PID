@@ -1,5 +1,7 @@
 # Paper outline (draft stage; venue-neutral IEEE-style; simulation only)
 
+**2026-12-05:** a scoring defect was found and the manuscript revised (see `decision_log.md`). The outline below describes the first draft; its residual-PPO headline no longer holds.
+
 Status: a first full draft exists in `paper/manuscript/` (LaTeX, not compiled: no LaTeX toolchain on the drafting machine). Every number in it is a macro generated from `results/` by `paper/make_numbers.py`. Not polished; waiting for your comments on this outline and on `figure_table_list.md`.
 
 ## Title candidates (current draft title: *How Much of an Apparent RL Gain Survives a Properly Tuned Constant? An Evaluation Protocol for Learned PID Gain Adaptation on a Geared DC-Motor Digital Twin*; options below, confirm one)
