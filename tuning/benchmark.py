@@ -53,8 +53,18 @@ def make_load(motor: zoo.TrueMotor, ratio: float) -> Load:
                 max_noise_V_rms=0.6)
 
 
+def make_gravity_load(cfg: dict, margin: float = 2.0) -> Load:
+    """Horizontal arm (target 90 deg) with a payload whose holding torque is 1/``margin`` of the torque the motor can deliver (feasibility margin)."""
+    from models.feasibility import feasibility
+
+    f1 = feasibility(cfg, 1.0, ARM_M, 90.0, gravity=True)
+    mass = float(f1["margin_path"]) / margin
+    return Load(f"zoo_gravity_{margin:g}", ARM_M, mass, mass, gravity=True, targets_deg=[90.0], accuracy_deg=0.5, max_overshoot_pct=5.0, max_settling_s=1.0,
+                max_noise_V_rms=0.6)
+
+
 def linear_plant(cfg: dict, load: Load) -> LinearPlant:
-    return LinearPlant.from_cfg(cfg, payload_kg=load.payload_nominal_kg, arm_length_m=load.arm_length_m, gravity=False, target_deg=90.0)
+    return LinearPlant.from_cfg(cfg, payload_kg=load.payload_nominal_kg, arm_length_m=load.arm_length_m, gravity=load.gravity, target_deg=90.0)
 
 
 def meets_spec(m: Dict[str, float], load: Load) -> bool:
@@ -71,8 +81,9 @@ def reference_candidates(centre: Sequence[float], n: int = N_REFERENCE, seed: in
     return np.column_stack([kp, ki, kd])
 
 
-def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_reference: bool = True) -> List[dict]:
-    """Rows (one per method and information setting) for one motor and load."""
+def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_reference: bool = True, extra_methods: Optional[dict] = None) -> List[dict]:
+    """Rows (one per method and information setting) for one motor and load. ``extra_methods`` maps a name to ``f(plant, load) -> gains``."""
+    methods = {**published.ALL, **(extra_methods or {})}
     plants = optimize.plant_arrays(true_cfg, None, 1)
     ctxs = optimize.contexts(load)
     lin_true = linear_plant(true_cfg, load)
@@ -81,9 +92,12 @@ def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_refere
         settings["datasheet"] = linear_plant(est_cfg, load)
     entries = []                                                    # (information, method, gains or None, note)
     for info, plant in settings.items():
-        for name in published.ALL:
+        for name in methods:
             try:
-                entries.append((info, name, published.gains_for(name, plant, load), ""))
+                g = tuple(float(x) for x in methods[name](plant, load))
+                if not all(math.isfinite(x) for x in g) or g[0] <= 0.0:
+                    raise ValueError(f"{name} gave unusable gains {g}")
+                entries.append((info, name, g, ""))
             except (ValueError, ArithmeticError) as exc:
                 entries.append((info, name, None, str(exc)[:80]))
     ref_gains = None
@@ -137,6 +151,28 @@ def cases(first_seed: int, n: int, ratios: Sequence[float] = RATIOS, with_datash
             yield seed, ratio, true_cfg, est_cfg, make_load(m, ratio)
 
 
+FAMILIES = ("ratio0", "ratio1", "ratio4", "gravity2")
+
+
+def universal_cases(first_seed: int, n: int, families: Sequence[str] = FAMILIES, with_datasheet: bool = True):
+    """Like ``cases`` but with a gravity-loaded family: yields (seed, family, true_cfg, est_cfg or None, load)."""
+    base = load_base_config()
+    for k in range(n):
+        seed = first_seed + k
+        m = zoo.make_motor(seed)
+        true_cfg = zoo.cfg_from_truth(m, base)
+        est_cfg = None
+        if with_datasheet:
+            try:
+                _, model = zoo.pipeline(zoo.make_datasheet(m, seed), m.id, {"stall_current": "stall", "stall_torque": "theoretical"})
+                est_cfg = to_config(model, base)
+            except Exception:
+                est_cfg = None
+        for fam in families:
+            load = make_gravity_load(true_cfg, 2.0) if fam.startswith("gravity") else make_load(m, float(fam.replace("ratio", "")))
+            yield seed, fam, true_cfg, est_cfg, load
+
+
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple:
     if n <= 0:
         return float("nan"), float("nan")
@@ -150,7 +186,7 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple:
 def summarise(rows: List[dict]) -> List[dict]:
     out = []
     for info in sorted({r["information"] for r in rows}):
-        for method in published.ALL:
+        for method in dict.fromkeys(r["method"] for r in rows):
             rs = [r for r in rows if r["information"] == info and r["method"] == method]
             if not rs:
                 continue
@@ -185,16 +221,16 @@ def holm(p: Sequence[float]) -> List[float]:
     return adj
 
 
-def paired_against(rows: List[dict], ref: str = "pole_placement_design", information: str = "datasheet") -> List[dict]:
+def paired_against(rows: List[dict], ref: str = "pole_placement_design", information: str = "datasheet", methods: Optional[Sequence[str]] = None) -> List[dict]:
     """PRE-SPECIFIED primary: per published rule, the paired per-case cost difference (rule minus ``ref``) over cases where both were applied.
 
     Positive = the rule costs more than ``ref``. Median, 95 % bootstrap interval, Wilcoxon signed-rank p and Holm-adjusted p over the rules compared."""
     from scipy.stats import wilcoxon
 
-    key = lambda r: (r["seed"], r["ratio"])
+    key = lambda r: (r["seed"], r.get("family", r.get("ratio")))
     base = {key(r): r for r in rows if r["information"] == information and r["method"] == ref and r["applied"] and math.isfinite(r["cost"])}
     out = []
-    for name in published.PUBLISHED:
+    for name in (methods if methods is not None else published.PUBLISHED):
         mine = {key(r): r for r in rows if r["information"] == information and r["method"] == name and r["applied"] and math.isfinite(r["cost"])}
         common = sorted(set(base) & set(mine))
         d = np.array([mine[k]["cost"] - base[k]["cost"] for k in common])

@@ -1,0 +1,51 @@
+{
+  "params": {
+    "settle_frac": 0.05,
+    "zeta": 1.1229888408662683,
+    "min_pm_deg": 46.12786843847778,
+    "min_gm_db": 10.030157789896581,
+    "ki_ratio": 0.06520513142669582
+  },
+  "provenance": {
+    "train_seeds": [
+      1000,
+      1023
+    ],
+    "families": [
+      "ratio0",
+      "ratio1",
+      "ratio4",
+      "gravity2"
+    ],
+    "cases": 96,
+    "objective_fitted": 3.48357781945723,
+    "objective_default": 18.88640112142444,
+    "n_evals": 90,
+    "objective": "mean(cost + 5*violation); 60 on failure; information=datasheet, judged on true twin",
+    "date": "2026-12-06",
+    "commit": "363b23d25759e7f7c456a78160eeafd0e29078f4",
+    "runtime_s": 1898.1,
+    "bounds": {
+      "settle_frac": [
+        0.05,
+        1.0
+      ],
+      "zeta": [
+        0.5,
+        1.5
+      ],
+      "min_pm_deg": [
+        35.0,
+        70.0
+      ],
+      "min_gm_db": [
+        4.0,
+        12.0
+      ],
+      "ki_ratio": [
+        0.0,
+        0.5
+      ]
+    }
+  }
+}
