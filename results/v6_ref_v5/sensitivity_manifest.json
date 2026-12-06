@@ -1,0 +1,34 @@
+{
+  "args": {
+    "fit_evals": 250,
+    "n": 200,
+    "n_val": 40,
+    "nm_evals": 100,
+    "plant": "spanning",
+    "policy_dir": "ppo_v5",
+    "pooled": false,
+    "random_candidates": 150,
+    "scoring": "corrected",
+    "test_seed0": 130000,
+    "which": "selected"
+  },
+  "commit": "740d9a2a36056744b20b2f5d827574f963c64d3e",
+  "config_sha256": "b09232e9b765d7b9c4735c157f7456d6f736ac270b1e87ac42ba3171e1e4c19c",
+  "files_sha256": {
+    "constants.json": "c025be45d2df2a57fb826fd35790a7f536fd2aa42b46074eeb4746a8e89b021d",
+    "per_episode.csv": "9f99b22d86d6b985fc384b8b51e36311a1ddaba94f38974934f822c6daf965c3",
+    "summary.md": "a1c06a41146f9932fe27cb16a419eaaf8f40f2e0f7fb5fed9306b7402f72c1e1"
+  },
+  "script": "simulation/constant_sensitivity.py",
+  "seeds": [
+    40000,
+    130000
+  ],
+  "software": {
+    "numpy": "2.4.2",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "pyyaml": "6.0.1",
+    "scipy": "1.17.1"
+  }
+}

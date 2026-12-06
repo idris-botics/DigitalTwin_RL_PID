@@ -32,6 +32,7 @@ def build_twin_from_config(
     extra_Jm_kgm2: float = 0.0,
     current_limit_A=_UNSET,
     delay_steps=_UNSET,
+    feedforward=None,
 ) -> DigitalTwin:
     """Closed-loop twin for one scenario.
 
@@ -42,6 +43,8 @@ def build_twin_from_config(
     extra_Jm_kgm2   additional motor-side inertia, on top of the joint's reflected inertia
     current_limit_A optional driver current limit; default = YAML ``driver.current_limit_A`` (None)
     delay_steps     command latency in control samples; default = YAML ``driver.delay_steps`` (0)
+    feedforward     optional voltage feedforward callable (controllers/feedforward.py); default none
+    Backlash, direction-dependent efficiency, derivative on measurement and bumpless Ki come from the YAML and default to off.
     """
     scenario = scenario or cfg["simulation"]["active_electrical_scenario"]
     d = cfg["base_motor"]["derived"][scenario]
@@ -61,11 +64,16 @@ def build_twin_from_config(
         R=d["R_ohm"], L=e["L_H"], Kt=d["Kt_Nm_per_A"], Ke=d["Ke_V_s_per_rad"],
         Jm=e["Jm_kgm2"] + extra_Jm_kgm2 + joint.reflected_inertia(ratio), Bm=d.get("Bm_Nms_per_rad", e["Bm_Nms_per_rad"])))
     # an alternative parameter set may carry its own Bm and gearbox efficiency (method_d*); the active sets use the global ones
-    gearbox = Gearbox(GearboxParams(ratio=ratio, efficiency=d.get("gearbox_efficiency", cfg["gearbox"]["efficiency"])))
+    g = cfg["gearbox"]
+    gearbox = Gearbox(GearboxParams(ratio=ratio, efficiency=d.get("gearbox_efficiency", g["efficiency"]),
+                                    directional_efficiency=bool(g.get("directional_efficiency", False)),
+                                    backlash_rad=math.radians(g.get("backlash_deg", 0.0))))
     encoder = Encoder(EncoderParams(counts_per_rev=cpr, noise_std_rad=noise * 2.0 * math.pi / cpr),
                       np.random.default_rng(seed))
     vmax = cfg["supply"]["V_rated"] * v_pct / 100.0
     pid = PID(PIDParams(Kp=Kp, Ki=Ki, Kd=Kd, dt=dt, output_min=-vmax, output_max=vmax,
-                        derivative_filter_tau=cfg.get("controller", {}).get("derivative_filter_tau_s", 0.01)))
+                        derivative_filter_tau=cfg.get("controller", {}).get("derivative_filter_tau_s", 0.01),
+                        derivative_on_measurement=bool(cfg.get("controller", {}).get("derivative_on_measurement", False)),
+                        bumpless_ki=bool(cfg.get("controller", {}).get("bumpless_ki", False))))
     return DigitalTwin(motor=motor, gearbox=gearbox, joint=joint, encoder=encoder, pid=pid, dt=dt,
-                       current_limit_A=current_limit_A, delay_steps=delay_steps)
+                       current_limit_A=current_limit_A, delay_steps=delay_steps, feedforward=feedforward)
