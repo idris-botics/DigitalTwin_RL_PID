@@ -1,0 +1,98 @@
+{
+  "motor": "synthetic_datasheet",
+  "load": "arm_1kg_10cm",
+  "gains": {
+    "Kp": 26.799597932305915,
+    "Ki": 90.7511480255667,
+    "Kd": 0.8359893100874478
+  },
+  "margins": {
+    "gain_margin_db": 16.432653467202233,
+    "phase_margin_deg": 47.80625737738032,
+    "delay_margin_s": 0.01012095620736802,
+    "crossover_rad_s": 82.44049052239676,
+    "stable": true
+  },
+  "nominal": {
+    "iae": 0.05209653323099306,
+    "overshoot": 3.827701823001538,
+    "settle": 0.47600000000000003,
+    "sse": 0.005710650212993134,
+    "effort": 0.014260619719084643,
+    "chatter": 0.0017100431624768877,
+    "peak_i": 13.129102844638949
+  },
+  "nominal_meets_spec": true,
+  "robust_share": 1.0,
+  "drivable": [
+    {
+      "payload_kg": 0.2,
+      "target_deg": 30.0,
+      "tau_hold_peak": 0.0981,
+      "tau_avail": 2.3243937720764647,
+      "margin_path": 23.694126116987405,
+      "status": "ok"
+    },
+    {
+      "payload_kg": 0.2,
+      "target_deg": 90.0,
+      "tau_hold_peak": 0.19620000000000004,
+      "tau_avail": 2.3243937720764647,
+      "margin_path": 11.847063058493701,
+      "status": "ok"
+    },
+    {
+      "payload_kg": 1.0,
+      "target_deg": 30.0,
+      "tau_hold_peak": 0.4905,
+      "tau_avail": 2.3243937720764647,
+      "margin_path": 4.738825223397481,
+      "status": "ok"
+    },
+    {
+      "payload_kg": 1.0,
+      "target_deg": 90.0,
+      "tau_hold_peak": 0.9810000000000001,
+      "tau_avail": 2.3243937720764647,
+      "margin_path": 2.3694126116987406,
+      "status": "ok"
+    }
+  ],
+  "warnings": [
+    "the step drives the current to 13.1 A, about the stall current (13.1 A): the driver or supply must tolerate it, or add a current limit or a ramped reference"
+  ],
+  "conflicts": [],
+  "parameter_intervals": [
+    "R: 0.4341 .. 0.4799",
+    "K: 0.01478 .. 0.01735",
+    "eta: 0.522 .. 0.638",
+    "Bm: 3.291e-06 .. 3.291e-05",
+    "tau_c: 0 .. 0.005808",
+    "Jm: 5.882e-07 .. 5.294e-06",
+    "L: 0 .. 0.005"
+  ],
+  "assumed_answers": {
+    "stall_current": "stall",
+    "stall_torque": "theoretical"
+  },
+  "universal_params": {
+    "settle_frac": 0.05,
+    "zeta": 1.1229888408662683,
+    "min_pm_deg": 46.12786843847778,
+    "min_gm_db": 10.030157789896581,
+    "ki_ratio": 0.06520513142669582
+  },
+  "load_note": "loads file loads/arm_1kg_10cm.yaml",
+  "spec": {
+    "max_overshoot_pct": 5.0,
+    "max_settling_s": 1.0,
+    "accuracy_deg": 0.5
+  },
+  "fit_provenance": {
+    "train_seeds": [
+      1000,
+      1023
+    ],
+    "date": "2026-12-06"
+  }
+}
