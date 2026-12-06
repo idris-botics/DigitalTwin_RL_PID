@@ -74,6 +74,13 @@ class RL_PID_Env(gym.Env):
         from models.motors import load_base_config
         self.cfg = cfg if cfg is not None else load_base_config()
         e = self.cfg["rl_env"]
+        self.plant_profile = e.get("plant_profile", "legacy")
+        if self.plant_profile == "spanning":
+            n = e["plant_spanning"]["nominal"]
+            self.cfg = perturbed_cfg(self.cfg, {"R": n["R"], "Kt": n["K"], "Ke": n["K"], "Jm": n["Jm"], "Bm": n["Bm"], "eta": n["eta"]})
+            e = self.cfg["rl_env"]
+        elif self.plant_profile != "legacy":
+            raise ValueError(f"unknown plant_profile {self.plant_profile!r}")
         self.e = e
         self.action_mode = action_mode
         self.n_stack = n_stack
@@ -97,10 +104,27 @@ class RL_PID_Env(gym.Env):
         self.i_ref = nom["V_supply"] / nom["R"]
         self.omega_ref = 2.0 * math.pi
         self._ranges = sens_ranges(self.cfg)
+        if self.plant_profile == "spanning":
+            self._set_ranges(e["plant_spanning"]["ranges"])
         self.twin = None
         self._hist = []
 
     # ------------------------------------------------------------------ helpers
+    def _set_ranges(self, table):
+        """Replace the randomisation ranges of the plant parameters (``K`` is the shared motor constant, sampled in the ``Kt`` slot)."""
+        for name, (lo, hi, kind) in table.items():
+            self._ranges["Kt" if name == "K" else name] = dict(kind=kind, lo=float(lo), hi=float(hi), clip=None)
+
+    def widen_plant(self, factor: float):
+        """Out-of-distribution plant ranges. Legacy: every continuous range stretched by ``factor``. Spanning: the explicit
+        ``ood_ranges`` (stretching an efficiency range would pass 1.0)."""
+        if self.plant_profile == "spanning":
+            self._set_ranges(self.e["plant_spanning"]["ood_ranges"])
+            return
+        for v in self._ranges.values():
+            if v["kind"] in ("uniform", "log"):
+                v["lo"], v["hi"] = v["lo"] / factor if v["lo"] > 0 else v["lo"] * factor, v["hi"] * factor
+
     def _log_norm(self, g):
         return (np.log(np.maximum(g, self.lo)) - np.log(self.lo)) / (np.log(self.hi) - np.log(self.lo)) * 2.0 - 1.0
 

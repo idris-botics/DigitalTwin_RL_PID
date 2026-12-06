@@ -1,5 +1,5 @@
 % Venue-neutral IEEE-style draft (IEEEtran). Retarget by swapping the document class and the abstract/introduction/conclusion files.
-% TITLE IS A DRAFT: the evaluation-protocol framing follows the post-hoc sensitivity result; confirm before submission.
+% TITLE IS A DRAFT: the evaluation-protocol framing follows the post-hoc sensitivity result and the later scoring correction; confirm before submission.
 % All numbers come from generated/numbers.tex (paper/make_numbers.py) so the text cannot drift from results/.
 % DRAFT: simulation only, pre-validation. No hardware results exist; hardware appears only as a replication plan (Appendix A).
 \documentclass[conference]{IEEEtran}
@@ -8,6 +8,7 @@
 \input{../generated/numbers.tex}
 \InputIfFileExists{../generated/numbers_sens.tex}{}{}
 \InputIfFileExists{../generated/numbers_kd.tex}{}{}
+\input{../generated/numbers_corr.tex}
 \newcommand{\prelim}{\emph{pre-validation}}
 
 \begin{document}

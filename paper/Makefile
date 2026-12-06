@@ -9,6 +9,7 @@ all: numbers tables figures sensitivity
 
 numbers:
 	$(PYTHON) make_numbers.py
+	$(PYTHON) correction.py
 
 tables: numbers
 	$(PYTHON) tables.py

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Simulation. Validation-selected policy minus the best constant, paired median return difference with $95\,\%$ bootstrap interval, feasible scenarios: as first computed (original scoring; seeds 60000+ for v3, 70000+ for v4) and re-evaluated with corrected scoring on seeds 100000--100199. Policies are unchanged. The two columns differ in both scoring and seeds.}
+\label{tab:correction}
+\begin{tabular}{llll}
+\toprule
+Policy & Regime & As first computed (superseded) & Re-evaluated\\
+\midrule
+v3 PPO & static & +0.61 [+0.29, +0.75] & +0.20 [\ensuremath{-}0.03, +0.35]\\
+ & changes & +0.58 [+0.24, +1.23] & +1.93 [+1.73, +2.75]\\
+ & ood & +0.45 [+0.24, +0.74] & +0.04 [\ensuremath{-}0.11, +0.31]\\
+\midrule
+v4 PPO & static & +0.35 [+0.34, +0.36] & \ensuremath{-}0.20 [\ensuremath{-}0.24, \ensuremath{-}0.16]\\
+ & changes & +0.18 [\ensuremath{-}0.08, +0.43] & +1.32 [+0.93, +1.72]\\
+ & ood & +0.34 [+0.29, +0.36] & +0.05 [+0.03, +0.15]\\
+\midrule
+v4 SAC & static & +0.25 [+0.12, +0.32] & \ensuremath{-}0.13 [\ensuremath{-}0.33, \ensuremath{-}0.02]\\
+ & changes & \ensuremath{-}0.26 [\ensuremath{-}1.14, \ensuremath{-}0.06] & +0.90 [+0.60, +1.12]\\
+ & ood & +0.24 [+0.19, +0.29] & \ensuremath{-}0.09 [\ensuremath{-}0.14, \ensuremath{-}0.06]\\
+\midrule
+v4 TD3 & static & \ensuremath{-}0.17 [\ensuremath{-}0.29, +0.09] & \ensuremath{-}0.02 [\ensuremath{-}0.16, +0.16]\\
+ & changes & \ensuremath{-}2.13 [\ensuremath{-}2.50, \ensuremath{-}1.82] & +1.22 [+0.68, +1.99]\\
+ & ood & \ensuremath{-}0.10 [\ensuremath{-}0.26, +0.04] & \ensuremath{-}0.08 [\ensuremath{-}0.23, +0.05]\\
+\bottomrule
+\end{tabular}
+\end{table*}

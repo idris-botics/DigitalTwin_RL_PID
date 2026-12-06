@@ -121,12 +121,18 @@ for f, t in texts.items():
 
 # 6. number macros
 defs = set()
-for name in ("numbers.tex", "numbers_sens.tex", "numbers_kd.tex"):
+for name in ("numbers.tex", "numbers_sens.tex", "numbers_kd.tex", "numbers_corr.tex"):
     if (GEN / name).exists():
         defs |= set(re.findall(r"\\newcommand\{\\(\w+)\}", (GEN / name).read_text(encoding="utf-8")))
-used = set(re.findall(r"\\((?:ConfThree|ExplThree|VTwo|VFourPpo|VFourSac|VFourTd|Ver|PaperCommit|SensVThree|SensVFour|KdBound)\w*)", all_text))
+used = set(re.findall(r"\\((?:ConfThree|ExplThree|VTwo|VFourPpo|VFourSac|VFourTd|Ver|PaperCommit|SensVThree|SensVFour|KdBound|Corr|VFive)\w*)", all_text))
 for k in sorted(used - defs):
     warn(MAN / "main.tex", f"number macro used but not defined: {k}")
+
+# 6a. a macro body with its own $...$ breaks the build when the macro is used inside math mode (use \ensuremath instead)
+for f in sorted(GEN.glob("numbers*.tex")):
+    nested = [ln for ln in f.read_text(encoding="utf-8").splitlines() if ln.startswith(r"\newcommand") and re.search(r"(?<!\\)\$", ln)]
+    if nested:
+        warn(f, f"{len(nested)} number macros contain a $ (nested math mode), e.g. {nested[0][:60]}")
 
 # 6b. non-ASCII characters (pdflatex without a UTF-8 setup would choke on some of them)
 for f, t in raw.items():

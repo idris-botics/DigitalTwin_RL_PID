@@ -141,11 +141,14 @@ const DTRL_CONFIG = {
     "joint.B_joint_Nms_per_rad": "UNKNOWN",
     "joint.tau_coulomb_Nm": "UNKNOWN",
     "feasibility.marginal_margin": "ASSUMED",
+    "rl_env.plant_spanning.nominal": "ASSUMED",
+    "rl_env.plant_spanning.ranges": "ASSUMED",
+    "rl_env.plant_spanning.ranges.R": "CALCULATED",
     "sensitivity_ranges.datasheet_rel": "DATASHEET",
     "sensitivity_ranges.calculated_rel": "CALCULATED",
     "sensitivity_ranges.assumed_rel": "ESTIMATED"
   },
-  "yamlSha256": "bf829083b1ef05829c5cb6e02e8a35e4a5846702d9b0751e2de2744feb76eab9",
+  "yamlSha256": "b09232e9b765d7b9c4735c157f7456d6f736ac270b1e87ac42ba3171e1e4c19c",
   "defaultMotor": "rmcs_3070",
   "motors": {
     "rmcs_3070": {

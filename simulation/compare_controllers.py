@@ -69,25 +69,34 @@ def set_scoring(name: str) -> None:
     _scoring = name
 
 
+PLANT_PROFILES = ("legacy", "spanning")
+_plant = "legacy"
+
+
+def set_plant(name: str) -> None:
+    """Choose the plant randomisation of every environment built by ``make_env`` from now on (docs/V2_PLAN.md P1, P2)."""
+    global _plant
+    if name not in PLANT_PROFILES:
+        raise ValueError(f"unknown plant profile {name!r}")
+    _plant = name
+
+
 def make_env(regime: str, overrides: dict | None = None, **kw) -> RL_PID_Env:
     """Evaluation env for a regime. ``overrides`` are a policy's training-time ``rl_env`` overrides (e.g. a smaller residual range) EXCEPT the
     reward and the scoring behaviour: every policy is scored with the default reward and the profile chosen by ``set_scoring``."""
-    r = REGIMES[regime]
-    cfg = None
-    if overrides:
-        from models.motors import load_base_config
+    from models.motors import load_base_config
 
-        cfg = load_base_config()
-        for k, v in overrides.items():
-            if k in ("reward", "scoring"):
-                continue
-            cfg["rl_env"][k].update(v) if isinstance(v, dict) else cfg["rl_env"].__setitem__(k, v)
+    r = REGIMES[regime]
+    cfg = load_base_config()
+    for k, v in (overrides or {}).items():
+        if k in ("reward", "scoring", "plant_profile"):
+            continue
+        cfg["rl_env"][k].update(v) if isinstance(v, dict) else cfg["rl_env"].__setitem__(k, v)
+    cfg["rl_env"]["plant_profile"] = _plant
     env = RL_PID_Env(cfg, change_prob=r["change_prob"], **kw)
     env.scoring = dict(SCORING_PROFILES[_scoring])
     if r["widen"] != 1.0:
-        for v in env._ranges.values():
-            if v["kind"] in ("uniform", "log"):
-                v["lo"], v["hi"] = v["lo"] / r["widen"] if v["lo"] > 0 else v["lo"] * r["widen"], v["hi"] * r["widen"]
+        env.widen_plant(r["widen"])
     if r["delay_mult"] != 1:
         d = env.e["randomize"]["delay_steps"]
         env.e["randomize"]["delay_steps"] = [d[0], d[1] * r["delay_mult"]]
@@ -290,10 +299,12 @@ def main(argv=None) -> int:
     ap.add_argument("--regimes", nargs="*", default=list(REGIMES))
     ap.add_argument("--out-dir", default=str(ROOT / "results" / "controller_comparison"))
     ap.add_argument("--scoring", default="corrected", choices=list(SCORING_PROFILES), help="legacy reproduces the v2-v4 runs (docs/V2_PLAN.md)")
+    ap.add_argument("--plant", default="legacy", choices=list(PLANT_PROFILES), help="plant randomisation; must match what the policies were trained on")
     a = ap.parse_args(argv)
     if a.rerender:
         return rerender(a.rerender, None if a.label == "pre-specified" else a.label)
     set_scoring(a.scoring)
+    set_plant(a.plant)
     out = pathlib.Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     bandit = Bandit()
@@ -363,7 +374,7 @@ def main(argv=None) -> int:
         extra["policy_training_software"] = {n: p["meta"].get("software", {}) for n, p in ppo.items()}
     rawlog.write_manifest(out, script="simulation/compare_controllers.py",
                           args=dict(n=a.n, n_val=a.n_val, which=a.which, oracle_candidates=a.oracle_candidates, const_candidates=a.const_candidates, label=a.label, test_seed0=a.test_seed0,
-                                    regimes=a.regimes, scoring=a.scoring, policy_dir=pathlib.Path(a.policy_dir).name if a.policy_dir else None),
+                                    regimes=a.regimes, scoring=a.scoring, plant=a.plant, policy_dir=pathlib.Path(a.policy_dir).name if a.policy_dir else None),
                           seeds=[vseeds[0], vseeds[-1], seeds[0], seeds[-1]],
                           files=[out / "per_episode.csv", out / "summary.md", out / "selection.json"], extra=extra, name="comparison_manifest.json")
     print(md.encode("ascii", "replace").decode())

@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
-from simulation.compare_controllers import SCORING_PROFILES, VAL_SEED0, make_env, run_episode, set_scoring  # noqa: E402
+from simulation.compare_controllers import PLANT_PROFILES, SCORING_PROFILES, VAL_SEED0, make_env, run_episode, set_plant, set_scoring  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -34,8 +34,10 @@ def main(argv=None) -> int:
     ap.add_argument("--seeds", type=int, nargs="*", default=None)
     ap.add_argument("--n-val", type=int, default=30)
     ap.add_argument("--scoring", default="corrected", choices=list(SCORING_PROFILES))
+    ap.add_argument("--plant", default="legacy", choices=list(PLANT_PROFILES))
     a = ap.parse_args(argv)
     set_scoring(a.scoring)
+    set_plant(a.plant)
     run = pathlib.Path(a.run_dir)
     dirs = [run / f"seed_{s}" for s in a.seeds] if a.seeds else sorted(run.glob("seed_*"))
     vseeds = [VAL_SEED0 + i for i in range(a.n_val)]
@@ -57,7 +59,7 @@ def main(argv=None) -> int:
         sel = d / "selected_model.zip"
         shutil.copy(d / "checkpoints" / f"ckpt_{best['step']}_steps.zip", sel)
         final = curve[-1]
-        out = dict(validation_seeds=[vseeds[0], vseeds[-1]], scoring=a.scoring, curve=curve, selected_step=best["step"], selected_val_mean=best["mean"],
+        out = dict(validation_seeds=[vseeds[0], vseeds[-1]], scoring=a.scoring, plant=a.plant, curve=curve, selected_step=best["step"], selected_val_mean=best["mean"],
                    final_val_mean=final["mean"], degradation_peak_to_final=best["mean"] - final["mean"],
                    selected_sha256=hashlib.sha256(sel.read_bytes()).hexdigest())
         (d / "val_curve.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
