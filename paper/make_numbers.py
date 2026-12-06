@@ -26,7 +26,7 @@ def add(name: str, value, source: str, fmt: str = "{}") -> None:
 
 
 def sgn(x: float, nd: int = 2) -> str:
-    return f"{x:+.{nd}f}".replace("-", "$-$")
+    return f"{x:+.{nd}f}".replace("-", r"\ensuremath{{-}}")   # doubled braces: add() passes this through str.format
 
 
 def main() -> int:

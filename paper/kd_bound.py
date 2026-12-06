@@ -16,7 +16,7 @@ LABEL = {"best_constant": "original constant", "best_constant_ext": "extended co
 
 
 def mn(x: float) -> str:
-    return f"{x:+.2f}".replace("-", "$-$")
+    return f"{x:+.2f}".replace("-", r"\ensuremath{-}")
 
 
 def main() -> int:
@@ -31,7 +31,7 @@ def main() -> int:
         by.setdefault(r["regime"], {}).setdefault(r["controller"], []).append(r)
     macros = {}
     tex = [r"\begin{table*}[t]", r"\centering", r"\small",
-           r"\caption{\textbf{Post hoc, supplement.} Kd-bound check: the extended-constant search repeated with the $K_d$ upper bound raised from $2$ to $4$ (constants only; the policy keeps its training "
+           r"\caption{\textbf{Post hoc, supplement, original scoring.} Kd-bound check: the extended-constant search repeated with the $K_d$ upper bound raised from $2$ to $4$ (constants only; the policy keeps its training "
            r"environment), constants derived on validation seeds, evaluated once on fresh seeds 90000--90099, feasible scenarios. Paired return difference A$-$B: median [95\,\% CI], mean, IQR; unadjusted Wilcoxon $p$.}",
            r"\label{tab:kdbound}", r"\begin{tabular}{llrrrr}", r"\toprule", r"Regime (constants) & A $-$ B & $\Delta$ median [95\,\% CI] & $\Delta$ mean & IQR of $\Delta$ & $p$\\", r"\midrule"]
     for reg in REGIMES:
