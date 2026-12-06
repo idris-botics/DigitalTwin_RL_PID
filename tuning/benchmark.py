@@ -81,8 +81,13 @@ def reference_candidates(centre: Sequence[float], n: int = N_REFERENCE, seed: in
     return np.column_stack([kp, ki, kd])
 
 
-def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_reference: bool = True, extra_methods: Optional[dict] = None) -> List[dict]:
-    """Rows (one per method and information setting) for one motor and load. ``extra_methods`` maps a name to ``f(plant, load) -> gains``."""
+def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_reference: bool = True, extra_methods: Optional[dict] = None,
+             extra_plants: Optional[dict] = None, fixed_gains: Optional[dict] = None) -> List[dict]:
+    """Rows (one per method and information setting) for one motor and load. ``extra_methods`` maps a name to ``f(plant, load) -> gains``.
+
+    ``extra_plants`` maps an extra information setting to the plant every method is applied to (for example a plant identified on a bench test);
+    ``fixed_gains`` maps ``(information, method)`` to ready-made gains, or to an error message (str) when the method could not be applied (e.g. a relay test
+    that did not oscillate): such entries are judged like any other and count as failures when unusable."""
     methods = {**published.ALL, **(extra_methods or {})}
     plants = optimize.plant_arrays(true_cfg, None, 1)
     ctxs = optimize.contexts(load)
@@ -90,6 +95,7 @@ def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_refere
     settings = {"true": lin_true}
     if est_cfg is not None:
         settings["datasheet"] = linear_plant(est_cfg, load)
+    settings.update(extra_plants or {})
     entries = []                                                    # (information, method, gains or None, note)
     for info, plant in settings.items():
         for name in methods:
@@ -100,6 +106,12 @@ def run_case(true_cfg: dict, est_cfg: Optional[dict], load: Load, *, with_refere
                 entries.append((info, name, g, ""))
             except (ValueError, ArithmeticError) as exc:
                 entries.append((info, name, None, str(exc)[:80]))
+    for (info, name), g in (fixed_gains or {}).items():
+        if isinstance(g, str):
+            entries.append((info, name, None, g[:80]))
+        else:
+            g = tuple(float(x) for x in g)
+            entries.append((info, name, g, "") if all(math.isfinite(x) for x in g) and g[0] > 0.0 else (info, name, None, f"unusable gains {g}"))
     ref_gains = None
     if with_reference:
         centre = published.gains_for("pole_placement_design", lin_true, load)

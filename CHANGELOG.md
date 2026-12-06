@@ -55,3 +55,7 @@ All results are simulated on the preliminary twin unless stated; nothing has bee
 
 ## Group 1 (bug fixes)
 - Real armature current logged when L = 0; Tuned preset as default gains (legacy kept); non-overlapping matplotlib layout; browser fixes (arm default, camera refit, badge, favicon); torque-feasibility check and banner; seeded trainer with metadata and parity tests; repository hygiene.
+
+## Bench-test identification and relay autotuning (experiment B2, pre-specified; `tuning/identify.py`, `tuning/identification_eval.py`, `results/identification_b2`)
+- Simulated pulse-test identification and Astrom-Hagglund relay autotuning (feeding the Ziegler-Nichols / Tyreus-Luyben rules), with encoder quantisation and measurement noise, on zoo motors 4000-4099 x 4 load families.
+- Result: identifying the plant did not help the universal tuner (difference -0.009 [-0.014, -0.002], Holm p 0.17); the relay-fed Tyreus-Luyben rule, the best relay variant, costs more than the universal tuner on free-inertia loads (+2.89 [+2.14, +3.96]) and meets the spec in 55 % of cases vs 96 %; on the gravity arm the median interval includes zero. Idealised tests (no friction): an upper bound, simulation only.
