@@ -2,7 +2,7 @@
 
 ## Correction (2026-12-05): read this first
 
-**No result on this page supports the statement that learned gain adaptation beats a well-tuned constant.** The numbers in the v2, v3 and v4 sections below were computed with a scoring that had a defect (`--scoring legacy` reproduces them):
+**No result below this section supports the statement that learned gain adaptation beats a well-tuned constant.** The one later result against such a constant (v6, in this section) is small, depends on the training seed and is not evidence of adaptation. The numbers in the v2, v3 and v4 sections below were computed with a scoring that had a defect (`--scoring legacy` reproduces them):
 
 - a zero action snapped the chosen constant's small Ki to 0 and charged it the gain-change penalty, 0.325 return in every episode, with identical physics. The learned policies never paid it;
 - three smaller defects: gain changes by re-tuned baselines were not charged; overshoot ignored the step direction; the feasibility filter used the nominal plant;
@@ -19,9 +19,21 @@
 
 The v3 policy keeps a small advantage over a constant found with a larger search (static +0.08, changes +0.19, ood +0.04, Holm-adjusted) and is not significantly different from a non-learned load-conditioned rule in any regime. In `changes` its large gain over the original constant (+1.93) comes mostly from that constant being poorly tuned.
 
-**v5** (wider plant randomisation, reference = well-tuned constant, 5 seeds, pre-specified, seeds 110000-110199): policy minus constant, static **-0.14 [-0.20, -0.11]** (worse); changes +0.03 [-0.23, +0.10]; ood -0.03 [-0.13, -0.00]. Post hoc on validation seeds: the policies improve their *training* reward (which adds a time-outside-the-band term) but not the median scored return (`results/v5_reward_gap.md`). Training on the scored return is untested.
+**v5** (wider plant randomisation, reference = well-tuned constant, 5 seeds, pre-specified, seeds 110000-110199): policy minus constant, static **-0.14 [-0.20, -0.11]** (worse); changes +0.03 [-0.23, +0.10]; ood -0.03 [-0.13, -0.00]. Post hoc on validation seeds: the policies improve their *training* reward (which adds a time-outside-the-band term) but not the median scored return (`results/v5_reward_gap.md`).
 
-Sources: `paper/decision_log.md`, `results/v2_rescore_*`, `results/v2_sensitivity_v3`, `results/v5_*`.
+**v6** (v5 with one change: trained on the scored return; designed after seeing v5, pre-specified, seeds 130000-130199, run once):
+
+| validation-selected policy, median [95 % CI] | static | changes | ood |
+|---|---|---|---|
+| minus well-tuned constant | **+0.022 [+0.016, +0.032] (primary)** | +0.040 [-0.011, +0.087] | +0.044 [-0.014, +0.068] |
+| minus load-conditioned rule | -0.106 [-0.151, -0.049] | +0.026 [-0.041, +0.079] | -0.171 [-0.241, -0.065] |
+| minus the v5 policy | +0.140 [+0.118, +0.183] | -0.004 [-0.072, +0.050] | +0.016 [-0.021, +0.099] |
+
+- The recorded criterion for "learning helps beyond a well-tuned constant on this plant" is met in the static regime. The margin is small (median +0.022, mean +0.13, on returns of about -5).
+- No adaptation claim: the rule is not beaten by the median (by the mean the policy is ahead; the rank test does not separate them).
+- Post hoc: only the validation-selected seed is above the constant by the median in `static`; the other four give -0.05, -0.12, -0.05 and -0.05 (`results/v6_sensitivity/seeds_vs_ext.md`). Three of those four are ahead by the mean.
+
+Sources: `paper/decision_log.md`, `results/v2_rescore_*`, `results/v2_sensitivity_v3`, `results/v5_*`, `results/v6_*`.
 
 ---
 
