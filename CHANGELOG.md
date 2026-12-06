@@ -16,6 +16,7 @@
 - **v6: v5 trained on the scored return, pre-specified (seeds 130000-130199).** PPO minus the well-tuned constant, static: +0.022 [+0.016, +0.032], which meets the
   recorded criterion by a small margin. The load-conditioned rule is not beaten by the median (no adaptation claim), and by the median the four unselected training
   seeds are below the constant (post hoc). New: `simulation/paired_policies.py`, `simulation/seeds_vs_constant.py`.
+- **Benchmark B1 (pre-specified): published tuning rules vs the analytic stage** (`tuning/published.py`, `tuning/benchmark.py`, `results/bench_published`): Ziegler-Nichols (3 variants), Tyreus-Luyben, ZN reaction curve, Cohen-Coon (integrating limit) and SIMC on 100 held-out synthetic motors x 3 loads. The analytic stage costs less than every rule and meets the spec in 93 % of cases (best published rule 47 %); the rules are not designed for this spec, and nothing is claimed about proprietary tools or real motors.
 - **Correction of public claims:** manuscript (new correction and v5 sections, earlier results marked superseded; `paper/correction.py`), README status row, `docs/rl_findings.md`, claims traceability.
 
 All results are simulated on the preliminary twin unless stated; nothing has been validated on hardware.
