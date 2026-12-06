@@ -132,3 +132,15 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 - **Secondary, descriptive (no further decision rules):** distribution of per-seed median and mean differences; number of successes after Holm adjustment over 20; the v6 protocol repeated on four groups of five seeds (pick the highest validation return in each group, report whether it succeeded); Spearman correlation between a seed's validation return and its test median difference; success against the scenario rule.
 - **Not pooled:** the five v6 seeds were evaluated on seeds 130000+ and are reported separately; they are not added to the 20.
 - **No re-tuning** on 140000+. A negative or mixed result is reported as such; there is no second v7 run.
+
+### Result of v7 (seeds 140000-140199, `static`, run once; policies committed at 7358de9, training from bf0a87c)
+
+**Primary:** **7 of 20 training seeds succeed** against the extended-search constant (median difference positive, 95 % interval excluding zero); Wilson 95 % interval for the share 0.18 to 0.57. By the rule fixed beforehand (15 or more reliable, 5 or fewer rare), the reading is: **training sometimes yields a policy above the well-tuned constant on this plant.** It does not do so reliably.
+
+**Size and spread:** per-seed median differences from -0.113 to +0.065 (quartiles -0.030 / -0.006 / +0.028), i.e. at most a few hundredths of a return unit either way. A positive median in 8 of 20 seeds, a positive mean in 13 of 20. After Holm adjustment over 20 tests the same 7 seeds remain significant.
+
+**Adaptation:** none of the 20 seeds beats the scenario-conditioned rule by the same success definition (0 of 20, Wilson 0.00 to 0.16); the median seed is about 0.1 below it. No adaptation claim.
+
+**Descriptive, as pre-specified:** the v6 protocol repeated on four groups of five seeds (pick the highest validation return in each group) picked a succeeding seed in 4 of 4 groups (+0.050, +0.065, +0.021, +0.036); the Spearman correlation between a seed's validation return and its test median difference is +0.82. So validation selection is informative on this plant, which is why v6's selected seed passed while four unselected ones did not. Only four groups: this is a pattern, not a test.
+
+**Reading:** a learned residual controller can be selected to beat a well-tuned constant by a small margin, but only about one training run in three is above it, none is above the simple rule, and the benefit depends on a validation step that costs extra simulation. v7 is a further experiment on the same question; v5's negative result and the withdrawal of the original claim stand. Not pooled with the five v6 seeds (different test seeds). The headers of `results/v7_sensitivity/summary.md` say "post hoc": fixed wording of the script.
