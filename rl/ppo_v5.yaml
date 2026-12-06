@@ -1,0 +1,35 @@
+# Experiment v5 (PRE-VALIDATION, docs/V2_PLAN.md phase 3): residual PPO on the `spanning` plant with corrected scoring.
+# Same algorithm and hyperparameters as v3. The reference gains are the extended validation search on this plant (results/v5/residual_base.json),
+# so a zero action already is a generously tuned constant. Five training seeds. Pre-specification: paper/decision_log.md.
+common:
+  seeds: [0, 1, 2, 3, 4]
+  total_timesteps: 400000
+  eval_freq: 10000
+  n_eval_episodes: 30
+  save_checkpoints: true
+  env:
+    action_mode: residual
+    n_stack: 1
+    change_prob: {payload: 0.3, target: 0.3}
+    rl_env_overrides:
+      plant_profile: spanning
+      reward: {w_band: 1.0}
+      residual: {base: {Kp: 27.28, Ki: 0.0, Kd: 1.085}, span: 2.0, ki_add: 20.0}
+ppo:
+  policy: MlpPolicy
+  net_arch: [64, 64]
+  learning_rate: 1.0e-4
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  log_std_init: -1.0
+smoke:
+  seeds: [0]
+  total_timesteps: 2048
+  eval_freq: 1024
+  n_eval_episodes: 3
+  ppo_n_steps: 256

@@ -25,7 +25,15 @@ autotune_policy_360.meta.json (seeds, hyperparameters, config hash, git commit, 
 Reproduce the committed weights (same machine, same numpy):
     python autotune_360/train_autotune_360.py --seed 0          (about 3-4 minutes on a laptop)
 """
-import argparse, hashlib, json, pathlib, platform, subprocess, sys, time
+import argparse
+import hashlib
+import json
+import pathlib
+import platform
+import subprocess
+import sys
+import time
+
 import numpy as np
 import yaml
 
@@ -33,7 +41,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from models.feasibility import available_torque, feasibility_arrays   # noqa: E402
+from models.feasibility import available_torque, feasibility_arrays  # noqa: E402
+from models.motors import DEFAULT_MOTOR, get_cfg  # noqa: E402
 
 FEATURE_VERSION = 1      # bump if features() changes: the browser page must be updated to match
 
@@ -49,9 +58,10 @@ def load_cfg(scenario=None, yaml_path=YAML_PATH):
     if e["L_H"] > 0:
         # simulate_batch uses plain RK4 with the algebraic (L = 0) current; the Python twin sub-steps for L > 0.
         raise ValueError(f"train_autotune_360 does not model armature inductance (L_H = {e['L_H']}); set L_H: 0 or extend simulate_batch")
-    return dict(V_rated=y["supply"]["V_rated"], ratio=y["gearbox"]["ratio"], eff=y["gearbox"]["efficiency"],
+    return dict(V_rated=y["supply"]["V_rated"], ratio=y["gearbox"]["ratio"],
+                eff=d.get("gearbox_efficiency", y["gearbox"]["efficiency"]),
                 cpr=y["encoder"]["output_cpr"], R=d["R_ohm"], Kt=d["Kt_Nm_per_A"], Ke=d["Ke_V_s_per_rad"],
-                Jm=e["Jm_kgm2"], Bm=e["Bm_Nms_per_rad"], dt=y["simulation"]["control_loop_dt_s"],
+                Jm=e["Jm_kgm2"], Bm=d.get("Bm_Nms_per_rad", e["Bm_Nms_per_rad"]), dt=y["simulation"]["control_loop_dt_s"],
                 duration=y["simulation"]["run_duration_s"], ref_deg=y["simulation"]["theta_ref_default_deg"],
                 tau_f=y.get("controller", {}).get("derivative_filter_tau_s", 0.01),
                 current_limit=y.get("driver", {}).get("current_limit_A"),
@@ -208,6 +218,21 @@ class Policy:
 # ------------------------------------------------------------------ training
 ADAM = dict(beta1=0.9, beta2=0.999, eps=1e-8)   # as hard-coded in Policy.adam_ascent
 
+def use_motor(motor_id):
+    """Re-point the batch simulator at another motor profile (mutates CFG and the gain bounds in place)."""
+    cfg = get_cfg(motor_id)
+    d = cfg["base_motor"]["derived"][cfg["simulation"]["active_electrical_scenario"]]
+    e = cfg["base_motor"]["estimated"]
+    if e["L_H"] > 0:
+        raise ValueError("train_autotune_360 does not model armature inductance")
+    scale = cfg["supply"]["V_rated"] / 12.0
+    CFG.update(V_rated=cfg["supply"]["V_rated"], ratio=cfg["gearbox"]["ratio"], eff=cfg["gearbox"]["efficiency"],
+               cpr=cfg["encoder"]["output_cpr"], R=d["R_ohm"], Kt=d["Kt_Nm_per_A"], Ke=d["Ke_V_s_per_rad"], Jm=e["Jm_kgm2"],
+               Bm=e["Bm_Nms_per_rad"])
+    LO[:] = np.array([0.5, 0.1, 0.005]) * scale
+    HI[:] = np.array([50.0, 200.0, 5.0]) * scale
+
+
 def child_rngs(seed, names=("init", "context", "action", "noise")):
     """One independent Generator per purpose, derived from a single seed (results don't depend on call order)."""
     kids = np.random.SeedSequence(seed).spawn(len(names))
@@ -254,8 +279,42 @@ def _score(G, ctx, nrng):
     c = step_cost(th, V, v, R)
     return c, np.mean(np.abs(np.degrees(th[-1]) - R) < 0.02 * R)
 
+BEST_CONST_NAME = "Best constant (chosen on validation contexts)"
+
+def best_constant_gains(val_seed=77, n=400, cand=400, rounds=3):
+    """The single best fixed gain triple for the feasible context distribution, chosen on VALIDATION contexts (val_seed, distinct
+    from the held-out seed and from training): best of ``cand`` log-uniform candidates plus the Tuned and legacy presets, then a local
+    multiplicative search. This is the honest 'no learning, one global setting' baseline for the RL rows."""
+    ctx = sample_context(n, np.random.default_rng(val_seed), feasible_only=True)
+    rs = np.random.default_rng(val_seed + 1)
+    G = np.vstack([np.exp(rs.uniform(np.log(LO), np.log(HI), (cand, 3))), [[15.0, 0.0, 0.3], [5.0, 20.0, 0.05]]])
+    m, L, g, v, R = ctx
+
+    def mean_cost(gs):
+        gs = np.atleast_2d(gs)
+        out = []
+        for k in range(len(gs)):
+            rp = lambda a: np.full(n, a)
+            th, V = simulate_batch(rp(gs[k, 0]), rp(gs[k, 1]), rp(gs[k, 2]), m, L, g, v, R, nrng=np.random.default_rng(val_seed + 2))
+            out.append(step_cost(th, V, v, R).mean())
+        return np.array(out)
+
+    costs = mean_cost(G)
+    best, bc = G[int(np.argmin(costs))].copy(), float(costs.min())
+    for _ in range(rounds):
+        for j in range(3):
+            for f in (1.25, 0.8):
+                t = best.copy()
+                t[j] = np.clip(t[j] * f if t[j] > 0 else LO[j] * 2.0, LO[j] if j != 1 else 0.0, HI[j])
+                c = float(mean_cost(t)[0])
+                if c < bc:
+                    best, bc = t, c
+    return best, bc
+
 def evaluate(pol, n=1000, seed=123):
     """Held-out evaluation on a feasible-only set and on the full (unfiltered) set. Returns a dict of results."""
+    best_const, _ = best_constant_gains()
+    print(f"best constant gains (validation contexts): Kp {best_const[0]:.3f} Ki {best_const[1]:.3f} Kd {best_const[2]:.3f}")
     out = {}
     for label, feas in (("feasible-only", True), ("full (incl. infeasible)", False)):
         stats = {}
@@ -264,7 +323,8 @@ def evaluate(pol, n=1000, seed=123):
         m, L, g, v, R = ctx
         rows = {"RL auto-tune": policy_gains(pol, m, L, g, v, R),
                 "Legacy default 5/20/0.05": np.tile([5, 20, 0.05], (n, 1)),
-                "'Tuned' preset 15/0/0.3": np.tile([15, 0, 0.3], (n, 1))}
+                "'Tuned' preset 15/0/0.3": np.tile([15, 0, 0.3], (n, 1)),
+                BEST_CONST_NAME: np.tile(best_const, (n, 1))}
         print(f"\nHeld-out contexts, {label} (n={n}, targets 5-360 deg, infeasible/marginal fraction of this set "
               f"{100 * infeas:.1f}%):  mean cost | share within 2% of target at the end")
         out[label] = dict(n=n, infeasible_fraction=infeas, rows={})
@@ -316,8 +376,14 @@ def main(argv=None):
     ap.add_argument("--samples", type=int, default=8, help="gain samples per context")
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--include-infeasible", action="store_true", help="also train on torque-infeasible contexts (not recommended)")
-    ap.add_argument("--out", default=str(HERE / "autotune_policy_360.json"), help="policy JSON path (meta goes next to it)")
+    ap.add_argument("--out", default=None, help="policy JSON path (meta goes next to it); default autotune_policy_360.json, or autotune_policy_<motor>.json")
+    ap.add_argument("--motor", default=DEFAULT_MOTOR, help="motor profile in motors/ (default: the reference RMCS-3070). "
+                    "Gain bounds are scaled by V_rated/12 V; payload ranges stay those of the reference arm")
     a = ap.parse_args(argv)
+    if a.motor != DEFAULT_MOTOR:
+        use_motor(a.motor)
+    if a.out is None:
+        a.out = str(HERE / ("autotune_policy_360.json" if a.motor == DEFAULT_MOTOR else f"autotune_policy_{a.motor}.json"))
     t0 = time.time()
     print(f"seed={a.seed} iters={a.iters} contexts={a.contexts} samples={a.samples} lr={a.lr} "
           f"feasible_only={not a.include_infeasible}")
