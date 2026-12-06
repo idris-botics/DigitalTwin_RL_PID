@@ -42,8 +42,8 @@ def imc_lambda(plant: LinearPlant, lam: float, ki_ratio: float = 0.0) -> Gains:
     return pole_placement(plant, 1.0 / lam, 1.0, ki_ratio)
 
 
-def ziegler_nichols(plant: LinearPlant) -> Gains:
-    """Classic ZN PID from the ultimate gain Ku and period Tu of the P-only loop (delay included)."""
+def ultimate_gain(plant: LinearPlant) -> Tuple[float, float]:
+    """(Ku, Tu): ultimate gain and period of the P-only loop, delay included (bisection on closed-loop stability)."""
     lo, hi = 1e-3, 1.0
     while plant.is_stable(hi, 0.0, 0.0) and hi < 1e9:
         lo, hi = hi, hi * 2.0
@@ -58,7 +58,12 @@ def ziegler_nichols(plant: LinearPlant) -> Gains:
     L, _, _ = plant.frequency_response(ku, 0.0, 0.0, w)
     ph = np.unwrap(np.angle(L))
     i = int(np.argmin(np.abs(ph + math.pi)))
-    tu = 2.0 * math.pi / w[i]
+    return ku, 2.0 * math.pi / w[i]
+
+
+def ziegler_nichols(plant: LinearPlant) -> Gains:
+    """Classic ZN PID from the ultimate gain Ku and period Tu of the P-only loop (delay included)."""
+    ku, tu = ultimate_gain(plant)
     return 0.6 * ku, 1.2 * ku / tu, 0.075 * ku * tu
 
 
