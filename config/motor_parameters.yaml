@@ -9,6 +9,8 @@ supply:
 gearbox:
   ratio: 180.0  # DATASHEET
   efficiency: 0.80  # ESTIMATED, typical small spur/planetary gearbox
+  directional_efficiency: false  # ASSUMED off (as v1); true: a back-driving load reaches the motor as tau*eta/N
+  backlash_deg: 0.0              # UNKNOWN, total output-side play (0 = off); kinematic model, see models/gearbox.py
 
 encoder:
   hall_sensors: 13  # DATASHEET
@@ -138,6 +140,8 @@ pid_defaults:
 
 controller:
   derivative_filter_tau_s: 0.01  # ASSUMED, first-order filter on the PID derivative term
+  derivative_on_measurement: false  # ASSUMED off (as v1); true removes the derivative kick on setpoint steps
+  bumpless_ki: false                # ASSUMED off (as v1); true: changing Ki mid-run does not step the output
 
 driver:
   # Optional motor-driver current limit. ASSUMED absent (null) because the real driver is not chosen yet.

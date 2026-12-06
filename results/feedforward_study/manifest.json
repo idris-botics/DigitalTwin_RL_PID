@@ -1,0 +1,28 @@
+{
+  "args": {
+    "n_test": 200,
+    "n_val": 20,
+    "nm": 100,
+    "random": 80,
+    "smoke": false
+  },
+  "commit": "dec353f07bd925c601cefb377954f2d5f0e59217",
+  "config_sha256": "def8e0caac2dd54946332f982854b827cef08bd5ece9f15a45f36f6bfec41c9e",
+  "files_sha256": {
+    "per_episode.csv": "b06490bd9b0e8fbea470b6c1862955a8b61cb203875966d6af4c0658e3681c93",
+    "summary.md": "215245818bf02579074119c7ef96098c131a5db557cbb33c89088dec7571608e",
+    "tuned.json": "4f0406dd4400eda0668d570065943020ba72985d842fa4d1ab48d269e1bec589"
+  },
+  "script": "simulation/feedforward_study.py",
+  "seeds": [
+    41000,
+    120000
+  ],
+  "software": {
+    "numpy": "2.4.2",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "pyyaml": "6.0.1",
+    "scipy": "1.17.1"
+  }
+}

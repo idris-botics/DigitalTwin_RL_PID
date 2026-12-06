@@ -33,7 +33,7 @@ Everything below is a **preliminary** physics-based twin built from datasheet-de
 |---|---|
 | 1-3 Requirements, datasheet extraction, parameter derivation | Done. Three conflicting derivations are kept and analysed (`docs/parameter_derivation.md`); alternative sets `method_d*` are inactive |
 | 4 DC motor ODE | Done (RK4 with automatic sub-stepping for L > 0) |
-| 5 Gearbox | Done (ideal; backlash/compliance not modelled) |
+| 5 Gearbox | Done (ideal by default; opt-in backlash and direction-dependent efficiency, `docs/v2_control.md`; compliance not modelled) |
 | 6 Joint / arm / payload | Done: inertia, gravity, friction, disturbances, optional driver current limit (all OFF by default) |
 | 7 Encoder | Done (quantisation, optional noise) |
 | 8 Fixed PID | Done (saturation, anti-windup, filtered D) |

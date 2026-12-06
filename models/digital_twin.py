@@ -24,7 +24,7 @@ import numpy as np
 from controllers.pid import PID
 from models.dc_motor import DCMotor
 from models.encoder import Encoder
-from models.gearbox import Gearbox
+from models.gearbox import Backlash, Gearbox
 from models.joint import Joint
 
 
@@ -38,7 +38,7 @@ class TwinState:
 class DigitalTwin:
     """Closed loop: encoder -> PID -> (delay, current limit) -> motor -> gearbox -> joint, at a fixed sample time."""
     def __init__(self, motor: DCMotor, gearbox: Gearbox, joint: Joint, encoder: Encoder, pid: PID, dt: float,
-                 current_limit_A: Optional[float] = None, delay_steps: int = 0):
+                 current_limit_A: Optional[float] = None, delay_steps: int = 0, feedforward=None):
         """``current_limit_A``: optional driver current limit [A] (None = no limit, the default).
         The voltage actually applied is clamped to [Ke*omega - R*I_lim, Ke*omega + R*I_lim], which limits the
         armature current exactly when L = 0 and approximately (steady-state bound) when L > 0."""
@@ -54,24 +54,42 @@ class DigitalTwin:
         self.pid = pid
         self.dt = dt
         self.state = TwinState()
+        # optional callable (theta_meas, theta_ref, omega_ref, alpha_ref) -> volts (see controllers/feedforward.py)
+        self.feedforward = feedforward
+        self.backlash = Backlash(gearbox.p.backlash_rad) if gearbox.p.backlash_rad > 0.0 else None
+
+    def joint_position(self) -> float:
+        """True joint angle [rad]: the gear-train output, or what backlash lets through of it."""
+        if self.backlash is not None:
+            return self.backlash.position
+        return self.gearbox.output_position(self.state.motor_state[2])
 
     def reset(self):
         """Return the twin, its PID and the command-delay buffer to the initial state."""
         self.state = TwinState()
         self.pid.reset()
         self._v_buffer = deque([0.0] * self.delay_steps)
+        if self.backlash is not None:
+            self.backlash.reset()
 
-    def step(self, theta_ref: float) -> dict:
-        """Advance one control period toward ``theta_ref`` [rad]; returns the logged quantities of that step."""
+    def step(self, theta_ref: float, omega_ref: float = 0.0, alpha_ref: float = 0.0) -> dict:
+        """Advance one control period toward ``theta_ref`` [rad]; returns the logged quantities of that step.
+        ``omega_ref`` / ``alpha_ref`` (trajectory following) are used only by the optional feedforward."""
         t = self.state.t
         theta_m = self.state.motor_state[2]
         omega_m = self.state.motor_state[1]
-        theta_out_true = self.gearbox.output_position(theta_m)
+        theta_out_true = self.joint_position()
         omega_out_true = self.gearbox.output_speed(omega_m)
 
         theta_out_meas = self.encoder.read(theta_out_true)
         error = theta_ref - theta_out_meas
-        V_cmd = self.pid.step(error)
+        # The extra arguments are passed only when an opt-in feature needs them, so any controller with step(error) still works here
+        # (the exported controller, the relay of the on-hardware tuning tier).
+        if self.feedforward is None and not getattr(getattr(self.pid, "p", None), "derivative_on_measurement", False):
+            V_cmd = self.pid.step(error)
+        else:
+            ff = 0.0 if self.feedforward is None else self.feedforward(theta_out_meas, theta_ref, omega_ref, alpha_ref)
+            V_cmd = self.pid.step(error, theta_out_meas, ff)
 
         V_applied = V_cmd
         if self.delay_steps > 0:
@@ -83,7 +101,7 @@ class DigitalTwin:
             V_applied = min(max(V_applied, lo), hi)
 
         tau_out = self.joint.external_torque(t, theta_out_true, omega_out_true)
-        tau_load_motor = self.gearbox.reflect_load_torque_to_motor(tau_out)
+        tau_load_motor = self.gearbox.reflect_load_torque_to_motor(tau_out, omega_out_true)
 
         # Armature current at the instant V_cmd is applied, i.e. from the
         # motor state at the START of this step (before the RK4 update). It is
@@ -93,10 +111,12 @@ class DigitalTwin:
 
         new_motor_state = self.motor.step(self.state.motor_state, self.dt, V_applied, tau_load_motor)
         self.state = TwinState(t=t + self.dt, motor_state=new_motor_state)
+        if self.backlash is not None:
+            self.backlash.update(self.gearbox.output_position(new_motor_state[2]))
 
         return {
             "t": self.state.t,
-            "theta_out": self.gearbox.output_position(new_motor_state[2]),
+            "theta_out": self.joint_position(),
             "theta_out_meas": theta_out_meas,
             "omega_out": self.gearbox.output_speed(new_motor_state[1]),
             "error": error,
