@@ -206,3 +206,14 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 - **Descriptive:** the same table per condition and load group, including the share of runs that never settle.
 - **Stated caveats:** non-ideality sizes are assumed; smooth friction without true stiction; the full twin is still a simulation; the universal law was fitted on the same generator; published rules are spec-blind.
 - **Run once** on 5000-5099; no re-tuning afterwards; unflattering results are reported as such.
+
+### Result of B3 (zoo seeds 5000-5099, 400 cases, run once at commit 8f492cc; `results/stress_b3/`)
+
+**Primary (as pre-specified; share of cases meeting the spec, paired, Holm over 3):**
+- universal minus Tyreus-Luyben, all loads, all non-idealities: **+68.0 points [+61.8, +73.5]** (273 cases only universal, 1 only Tyreus-Luyben), Holm p 5e-80.
+- universal minus analytic stage, free-inertia loads, all non-idealities: **+81.7 points [+75.7, +87.3]** (245 / 0), Holm p 7e-74.
+- universal_declared minus universal, free-inertia loads, friction only: **-16.7 points [-22.7, -11.0]** (6 / 56), Holm p 3e-11. **Telling the law about friction makes it worse.** The integral action it switches on adds overshoot (median 3.1 % against 0.0 %) and slows settling; the same loss shows in the ideal condition (68 % vs 95 %).
+
+**Per condition (all 400 cases, universal / Tyreus-Luyben / analytic stage):** ideal 95 / 52 / 70 %; friction 85 / 55 / 0 %; backlash 94 / 33 / 70 %; latency and noise 94 / 43 / 70 %; all together **83 / 15 / 0 %** (universal Wilson [79, 87]). The analytic stage's low proportional gain cannot overcome friction (it fails to settle in 78 % of cases with friction).
+
+**Reading:** under the assumed non-ideality sizes the universal law keeps most of its spec-meeting share (95 % to 83 %) without knowing about them, mostly lost to friction; the published rule and the analytic stage lose far more. The declared-friction branch of the law is a design flaw at this friction level: it was part of the law as specified before U1, was never tested there (zoo loads declare no friction) and is not changed here; any change needs a new pre-specified test on fresh motors. `tuning.auto_tune` now warns when a load file declares Coulomb friction without gravity. Caveats as pre-specified: sizes assumed, smooth friction without stiction, simulation only, same generator for fit and test.
