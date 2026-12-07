@@ -15,7 +15,9 @@ not a claim about real hardware). ``DEFAULT`` is the analytic stage as benchmark
 
 from __future__ import annotations
 
+import dataclasses
 import json
+import math
 import pathlib
 from dataclasses import asdict, dataclass
 from typing import Dict, Optional, Tuple
@@ -55,9 +57,9 @@ def clip(p: UniversalParams) -> UniversalParams:
     return UniversalParams(**{k: min(max(v, BOUNDS[k][0]), BOUNDS[k][1]) for k, v in d.items()})
 
 
-def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT) -> Gains:
+def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT, *, integral_on_friction: bool = True) -> Gains:
     p = clip(params)
-    loaded = bool(spec.gravity or spec.coulomb > 0.0)
+    loaded = bool(spec.gravity or (integral_on_friction and spec.coulomb > 0.0))
     r = analytic.design(plant, settle_s=p.settle_frac * spec.max_settling_s, min_pm_deg=p.min_pm_deg, min_gm_db=p.min_gm_db, zeta=p.zeta,
                         ki_ratio=p.ki_ratio if loaded else 0.0)
     return tuple(float(g) for g in r["gains"])
@@ -75,3 +77,23 @@ def load_fitted(path: Optional[pathlib.Path] = None) -> Tuple[UniversalParams, D
 def fitted_method(path: Optional[pathlib.Path] = None):
     params, _ = load_fitted(path)
     return lambda plant, spec: universal_gains(plant, spec, params)
+
+
+def friction_error_rad(kp: float, torque_per_volt_Nm: float, tau_coulomb_Nm: float) -> float:
+    """Output-angle error [rad] at which the proportional torque just equals the friction torque: tau_c / (Kp x output torque per volt)."""
+    return tau_coulomb_Nm / max(kp * torque_per_volt_Nm, 1e-12)
+
+
+def universal_gains_v2(plant: LinearPlant, spec: Load, params: UniversalParams, torque_per_volt_Nm: float) -> Gains:
+    """The universal law with a conditional friction branch (candidate fix for the flaw found in B3; tested in B4).
+
+    Gravity loads: as before (integral action on). Free-inertia loads: design WITHOUT integral action, then switch it on only if the declared Coulomb friction
+    would leave an error above the accuracy limit (``friction_error_rad`` > ``spec.accuracy_deg``). No new fitted number. ``torque_per_volt_Nm`` is the
+    output stall torque divided by the supply voltage, eta N Kt / R."""
+    if spec.gravity:
+        return universal_gains(plant, spec, params)
+    free = dataclasses.replace(spec, coulomb=0.0)
+    g = universal_gains(plant, free, params)
+    if spec.coulomb > 0.0 and math.degrees(friction_error_rad(g[0], torque_per_volt_Nm, spec.coulomb)) > spec.accuracy_deg:
+        return universal_gains(plant, spec, params, integral_on_friction=True)
+    return g

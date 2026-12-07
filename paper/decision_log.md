@@ -217,3 +217,14 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 **Per condition (all 400 cases, universal / Tyreus-Luyben / analytic stage):** ideal 95 / 52 / 70 %; friction 85 / 55 / 0 %; backlash 94 / 33 / 70 %; latency and noise 94 / 43 / 70 %; all together **83 / 15 / 0 %** (universal Wilson [79, 87]). The analytic stage's low proportional gain cannot overcome friction (it fails to settle in 78 % of cases with friction).
 
 **Reading:** under the assumed non-ideality sizes the universal law keeps most of its spec-meeting share (95 % to 83 %) without knowing about them, mostly lost to friction; the published rule and the analytic stage lose far more. The declared-friction branch of the law is a design flaw at this friction level: it was part of the law as specified before U1, was never tested there (zoo loads declare no friction) and is not changed here; any change needs a new pre-specified test on fresh motors. `tuning.auto_tune` now warns when a load file declares Coulomb friction without gravity. Caveats as pre-specified: sizes assumed, smooth friction without stiction, simulation only, same generator for fit and test.
+
+## Pre-specification of experiment B4: no integral action for declared friction? (written and committed before zoo motors 6000-6099 were run)
+
+- **Background:** B3 showed the law's friction branch (integral action whenever Coulomb friction is declared) meets the spec less often at 5 % friction.
+- **Development (training motors 1000-1023, friction 0/2/5/10/20 % of stall torque):** a candidate replacement, integral action only when the predicted friction error exceeds the accuracy limit (`universal.universal_gains_v2`, no new fitted number), beat the old branch (+8.0 points) but was WORSE than never adding integral action for friction (-9.7 points). **The candidate is rejected on development data and not tested further.** The remaining question is whether simply dropping the branch holds at friction sizes B3 did not cover.
+- **Test:** zoo seeds 6000-6099 (never used), free-inertia loads (ratio 0, 1, 4), friction 0/2/5/10/20 % of stall torque, gains from the datasheet plant, full twin. Code: `tuning/friction_rule.py`, `tests/test_friction_rule.py`.
+- **Primary (one test):** share meeting the spec, never-integral minus always-integral, pooled over friction 2, 10 and 20 % (5 % was tested in B3), motors as the unit, bootstrap 95 % interval, sign-flip p.
+- **Decision rule, fixed now:** if the interval is above zero, the friction branch is removed from `universal_gains` (integral action for gravity loads only); otherwise the law stays as it is. Past experiments declare no friction, so their numbers cannot change either way.
+- **Descriptive:** per friction level, all three variants (the rejected candidate included).
+- **Caveats:** smooth friction without stiction; friction sizes assumed; simulation only.
+- **Run once.**
