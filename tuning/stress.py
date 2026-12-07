@@ -64,7 +64,7 @@ def gains_for_methods(est_cfg: dict, load, friction_nm: float, params=None) -> D
             if name == "universal":
                 g = universal.universal_gains(plant, load, params)
             elif name == "universal_declared":
-                g = universal.universal_gains(plant, dataclasses.replace(load, coulomb=friction_nm), params)
+                g = universal.universal_gains(plant, dataclasses.replace(load, coulomb=friction_nm), params, integral_on_friction=True)
             else:
                 g = published.gains_for(name, plant, load)
             g = tuple(float(x) for x in g)

@@ -5,9 +5,10 @@ Given the linear plant (``tuning.linear.LinearPlant``: from a datasheet-derived 
 
     wn0 = 4 / (zeta * settle_frac * max_settling_s),   lowered by 10 % steps until phase margin >= min_pm_deg and gain margin >= min_gm_db
 
-with Ki = ki_ratio * Kp * wn ONLY when the load definition says a constant disturbance is present (``Load.gravity`` or Coulomb friction > 0) and Ki = 0
-otherwise: an arm holding weight needs integral action to meet an accuracy spec, while for a free inertia load it only adds overshoot (found on the training
-motors: a single fixed ratio serves one family or the other, see paper/decision_log.md). The five numbers ``UniversalParams`` are the ONLY fitted quantities. They are fitted once, on training motors, by
+with Ki = ki_ratio * Kp * wn ONLY when the load is a gravity load (``Load.gravity``) and Ki = 0 otherwise: an arm holding weight needs integral action to meet an
+accuracy spec, while for a free inertia load it only adds overshoot (found on the training motors: a single fixed ratio serves one family or the other, see
+paper/decision_log.md). Declared Coulomb friction does NOT switch integral action on: it did until experiments B3 and B4 showed that it met the spec less often
+(``integral_on_friction=True`` reproduces the old behaviour for those studies). The five numbers ``UniversalParams`` are the ONLY fitted quantities. They are fitted once, on training motors, by
 ``tuning/fit_universal.py`` and stored with their provenance in ``tuning/universal_params.json``; the law itself has no motor- or load-specific
 constants, so one parameter set serves every motor and load the plant model can describe ("universal" means that and nothing more: it is
 not a claim about real hardware). ``DEFAULT`` is the analytic stage as benchmarked in B1 (settle_frac 0.5, 45 deg, 6 dB, no integral action).
@@ -15,7 +16,9 @@ not a claim about real hardware). ``DEFAULT`` is the analytic stage as benchmark
 
 from __future__ import annotations
 
+import dataclasses
 import json
+import math
 import pathlib
 from dataclasses import asdict, dataclass
 from typing import Dict, Optional, Tuple
@@ -34,7 +37,7 @@ class UniversalParams:
     zeta: float = 1.0                 # damping of the placed poles
     min_pm_deg: float = 45.0
     min_gm_db: float = 6.0
-    ki_ratio: float = 0.0             # Ki = ki_ratio * Kp * wn, applied only to loads with gravity or Coulomb friction
+    ki_ratio: float = 0.0             # Ki = ki_ratio * Kp * wn, applied only to gravity loads
 
     def as_vector(self):
         return [self.settle_frac, self.zeta, self.min_pm_deg, self.min_gm_db, self.ki_ratio]
@@ -55,9 +58,9 @@ def clip(p: UniversalParams) -> UniversalParams:
     return UniversalParams(**{k: min(max(v, BOUNDS[k][0]), BOUNDS[k][1]) for k, v in d.items()})
 
 
-def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT) -> Gains:
+def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT, *, integral_on_friction: bool = False) -> Gains:
     p = clip(params)
-    loaded = bool(spec.gravity or spec.coulomb > 0.0)
+    loaded = bool(spec.gravity or (integral_on_friction and spec.coulomb > 0.0))
     r = analytic.design(plant, settle_s=p.settle_frac * spec.max_settling_s, min_pm_deg=p.min_pm_deg, min_gm_db=p.min_gm_db, zeta=p.zeta,
                         ki_ratio=p.ki_ratio if loaded else 0.0)
     return tuple(float(g) for g in r["gains"])
@@ -75,3 +78,23 @@ def load_fitted(path: Optional[pathlib.Path] = None) -> Tuple[UniversalParams, D
 def fitted_method(path: Optional[pathlib.Path] = None):
     params, _ = load_fitted(path)
     return lambda plant, spec: universal_gains(plant, spec, params)
+
+
+def friction_error_rad(kp: float, torque_per_volt_Nm: float, tau_coulomb_Nm: float) -> float:
+    """Output-angle error [rad] at which the proportional torque just equals the friction torque: tau_c / (Kp x output torque per volt)."""
+    return tau_coulomb_Nm / max(kp * torque_per_volt_Nm, 1e-12)
+
+
+def universal_gains_v2(plant: LinearPlant, spec: Load, params: UniversalParams, torque_per_volt_Nm: float) -> Gains:
+    """REJECTED candidate, kept only so that B4 can be reproduced: a conditional friction branch (worse than no friction branch on training motors).
+
+    Gravity loads: as before (integral action on). Free-inertia loads: design WITHOUT integral action, then switch it on only if the declared Coulomb friction
+    would leave an error above the accuracy limit (``friction_error_rad`` > ``spec.accuracy_deg``). No new fitted number. ``torque_per_volt_Nm`` is the
+    output stall torque divided by the supply voltage, eta N Kt / R."""
+    if spec.gravity:
+        return universal_gains(plant, spec, params)
+    free = dataclasses.replace(spec, coulomb=0.0)
+    g = universal_gains(plant, free, params)
+    if spec.coulomb > 0.0 and math.degrees(friction_error_rad(g[0], torque_per_volt_Nm, spec.coulomb)) > spec.accuracy_deg:
+        return universal_gains(plant, spec, params, integral_on_friction=True)
+    return g
