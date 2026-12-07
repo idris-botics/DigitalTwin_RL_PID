@@ -228,3 +228,9 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 - **Descriptive:** per friction level, all three variants (the rejected candidate included).
 - **Caveats:** smooth friction without stiction; friction sizes assumed; simulation only.
 - **Run once.**
+
+### Result of B4 (zoo seeds 6000-6099, run once at commit c55378c; `results/friction_b4/`)
+
+**Primary:** never-integral minus always-integral for declared friction, share meeting the spec pooled over friction 2/10/20 %: **+15.7 points [+11.8, +19.8]**, sign-flip p 5e-5 (100 motors, 900 case-levels). The interval is above zero, so by the rule fixed beforehand **the friction branch is removed**: `universal_gains` adds integral action for gravity loads only. No earlier result changes (no zoo load declared friction; B3 and B4 request the old branch explicitly).
+
+**Descriptive, never-integral / always / rejected candidate:** 0 %: 94 / 94 / 94; 2 %: 93 / 66 / 84; 5 %: 84 / 65 / 72; 10 %: 66 / 54 / 59; 20 %: 55 / 47 / 47. **Weak point that remains:** without any friction compensation the share meeting the spec falls from 94 % to 55 % as friction grows to 20 % of stall torque; integral action of the size the law uses does not fix this. A friction compensation term (feedforward) would be the next candidate and is not implemented or tested here. Smooth friction without stiction, simulation only.

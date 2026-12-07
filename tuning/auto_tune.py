@@ -55,9 +55,9 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
         warnings.append(f"the step drives the current to {nominal['peak_i']:.3g} A, about the stall current ({stall_a:.3g} A): the driver or supply must tolerate it, or add a current limit or a ramped reference")
     if gains[2] == 0.0:
         warnings.append("Kd = 0: the plant's own back-EMF damping is large enough at the chosen bandwidth that the law returns a proportional controller")
-    if load.coulomb > 0.0 and not load.gravity:
-        warnings.append("the load declares Coulomb friction, which switches the law's integral action on; in the B3 stress test (friction 5 % of stall torque, simulation) this met the spec LESS often "
-                        "than leaving the friction undeclared (67 % vs 84 %): compare both, for example with joint_coulomb_friction set to 0")
+    if load.coulomb > 0.0:
+        warnings.append("the load declares Coulomb friction; the law does not change its gains for it (adding integral action did worse, B3/B4). In simulation the spec was met in 93 % of cases at friction "
+                        "2 % of stall torque but only 66 % at 10 % and 55 % at 20 % (free-inertia loads, B4): check the friction level of the real joint")
     if load.gravity and gains[1] == 0.0:
         warnings.append("gravity load but Ki = 0: expect a steady-state error")
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]

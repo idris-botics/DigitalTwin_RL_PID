@@ -67,3 +67,7 @@ All results are simulated on the preliminary twin unless stated; nothing has bee
 ## Stress test against unseen non-idealities (experiment B3, pre-specified; `tuning/stress.py`, `results/stress_b3`)
 - Gains designed on the datasheet linear plant, judged in the full twin with friction (5 % of stall torque), 1 degree backlash, extra delay and noise (zoo motors 5000-5099 x 4 loads). Universal law meets the spec in 95 % of cases ideal and 83 % with everything; Tyreus-Luyben 52 % to 15 %; analytic stage 70 % to 0 %.
 - Negative finding: declaring friction to the universal law (which switches integral action on) meets the spec less often (-16.7 points); `auto_tune` now warns about it. Simulation only; the non-ideality sizes are assumptions.
+
+## Universal law: declared friction no longer switches integral action on (experiment B4, pre-specified; `tuning/friction_rule.py`, `results/friction_b4`)
+- On fresh zoo motors (6000-6099), never adding integral action for declared Coulomb friction met the spec more often than the old branch (+15.7 points [+11.8, +19.8]); the branch was removed. Gravity loads are unchanged and no earlier result changes. A conditional rule was tried and rejected on training motors.
+- Remaining weak point: the share meeting the spec falls from 94 % (no friction) to 55 % (20 % of stall torque). Simulation only.
