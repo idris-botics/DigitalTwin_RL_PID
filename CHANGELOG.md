@@ -71,3 +71,7 @@ All results are simulated on the preliminary twin unless stated; nothing has bee
 ## Universal law: declared friction no longer switches integral action on (experiment B4, pre-specified; `tuning/friction_rule.py`, `results/friction_b4`)
 - On fresh zoo motors (6000-6099), never adding integral action for declared Coulomb friction met the spec more often than the old branch (+15.7 points [+11.8, +19.8]); the branch was removed. Gravity loads are unchanged and no earlier result changes. A conditional rule was tried and rejected on training motors.
 - Remaining weak point: the share meeting the spec falls from 94 % (no friction) to 55 % (20 % of stall torque). Simulation only.
+
+## Opt-in friction compensation (experiment B5, pre-specified; `controllers/feedforward.py`, `tuning/friction_comp.py`, `results/friction_comp_b5`)
+- Half-strength, error-driven Coulomb-friction compensation. On fresh zoo motors (7000-7099, free-inertia loads, with backlash, delay and noise) it met the spec more often (+14.2 points [+10.6, +18.1]); declaring friction where there is none cost 3 points, and command activity rises.
+- `auto_tune` lists it as an option when a free-inertia load declares friction; gains are unchanged and the exported controller does not include it. Simulation only, smooth friction model.

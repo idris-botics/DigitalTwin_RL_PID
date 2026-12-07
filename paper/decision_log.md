@@ -245,3 +245,11 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 - **Decision rule:** if the interval is above zero the compensation is offered by `auto_tune` (as a number with its conditions) when a load declares friction; it stays opt-in and the guard result is stated next to it. Otherwise nothing changes.
 - **Caveats, before results:** smooth friction model without true stiction or Stribeck effect, which makes compensation easier than on hardware; assumed non-ideality sizes; gravity loads not tested; simulation only.
 - **Run once.**
+
+### Result of B5 (zoo seeds 7000-7099, run once at commit d0e7d65; `results/friction_comp_b5/`)
+
+**Primary:** compensated minus uncompensated share meeting the spec over true friction 5/10/20 % x declared/true 0.5/1/2: **+14.2 points [+10.6, +18.1]**, sign-flip p 5e-5 (100 motors, 2700 case-level pairs). The interval is above zero: by the rule the compensation is offered by `auto_tune` for free-inertia loads that declare friction, opt-in.
+
+**Per case (descriptive, none -> compensated):** 5 % friction 86 % -> 92-94 %; 10 % 76 % -> 83 % (half-declared) / 92 % / 95 % (double-declared); 20 % 62 % -> 74 % / 83 % / 95 %. Because only half the declared value is applied, over-declaring by 2x did no harm in these cases and gave the largest gain; under-declaring gives less. **Costs:** guard case (no friction, 5 % declared) 93 % -> 90 %; command activity rises in every case (90th-percentile mean voltage step 0.050 to 0.055-0.10 of V_max).
+
+**Reading:** inside this simulation a simple, parameter-light term recovers much of what friction takes away. The smooth friction model has no true stiction or Stribeck effect, so the gain on hardware is likely smaller and a limit cycle is possible; gravity loads were not tested; the exported controller does not include the term.

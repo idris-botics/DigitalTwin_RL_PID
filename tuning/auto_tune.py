@@ -25,9 +25,10 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
+from controllers.feedforward import friction_compensation_volts  # noqa: E402
 from models.derive import to_config  # noqa: E402
 from models.motors import load_base_config  # noqa: E402
-from tuning import benchmark, cad_load, optimize, universal, zoo  # noqa: E402
+from tuning import benchmark, cad_load, optimize, stress, universal, zoo  # noqa: E402
 from tuning.loads import Load, LoadError, check_drivable, load_load  # noqa: E402
 from tuning.universal_eval import robust_share  # noqa: E402
 
@@ -55,14 +56,19 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
         warnings.append(f"the step drives the current to {nominal['peak_i']:.3g} A, about the stall current ({stall_a:.3g} A): the driver or supply must tolerate it, or add a current limit or a ramped reference")
     if gains[2] == 0.0:
         warnings.append("Kd = 0: the plant's own back-EMF damping is large enough at the chosen bandwidth that the law returns a proportional controller")
-    if load.coulomb > 0.0:
-        warnings.append("the load declares Coulomb friction; the law does not change its gains for it (adding integral action did worse, B3/B4). In simulation the spec was met in 93 % of cases at friction "
-                        "2 % of stall torque but only 66 % at 10 % and 55 % at 20 % (free-inertia loads, B4): check the friction level of the real joint")
+    compensation = None
+    if load.coulomb > 0.0 and not load.gravity:
+        volts = friction_compensation_volts(load.coulomb, stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"])
+        compensation = dict(volts=float(volts), width_deg=float(load.accuracy_deg), law="V * clip((reference - measured) / width, -1, 1), added to the PID output")
+        warnings.append("the load declares Coulomb friction: the gains do not change for it (integral action did worse, B3/B4); an optional compensation term is listed below. "
+                        "It is NOT part of the exported controller and has only been tested in simulation with a smooth friction model")
+    elif load.coulomb > 0.0:
+        warnings.append("the load declares Coulomb friction on a gravity load: friction compensation was only tested for free-inertia loads and is not offered")
     if load.gravity and gains[1] == 0.0:
         warnings.append("gravity load but Ki = 0: expect a steady-state error")
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]
     return dict(motor=motor_id, load=load.id, gains=dict(Kp=gains[0], Ki=gains[1], Kd=gains[2]), margins={k: (float(v) if not isinstance(v, bool) else v) for k, v in margins.items()},
-                nominal=nominal, nominal_meets_spec=bool(meets), robust_share=rob, drivable=drivable, warnings=warnings, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
+                nominal=nominal, nominal_meets_spec=bool(meets), robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
                 parameter_intervals=wide, assumed_answers=ASSUMED_ANSWERS, universal_params=params.__dict__, load_note=load_note,
                 spec=dict(max_overshoot_pct=load.max_overshoot_pct, max_settling_s=load.max_settling_s, accuracy_deg=load.accuracy_deg),
                 fit_provenance={k: prov.get(k) for k in ("train_seeds", "date")})
@@ -82,6 +88,13 @@ def render(r: dict) -> str:
          f"- ASSUMED answers to the questions the datasheet could not settle: {r['assumed_answers']} (confirm them).",
          f"- Universal law parameters {r['universal_params']}, fitted on synthetic zoo motors {r['fit_provenance'].get('train_seeds')}; in simulation it met the spec in 93-97 % of held-out zoo cases (U1, B2) "
          "versus about half for the best published rule. That is not a statement about this motor."]
+    c = r.get("friction_compensation")
+    if c:
+        L += ["", "## Optional friction compensation (opt-in)", "",
+              f"- `u_extra = {c['volts']:.4g} V * clip((reference - measured) / {c['width_deg']:g} deg, -1, 1)`, added to the PID output (`controllers.feedforward.FrictionCompensation`).",
+              "- It is half the voltage equivalent of the declared friction. In simulation (B5: backlash, delay and noise included) it raised the share meeting the spec by 14 points on free-inertia loads "
+              "with the friction estimate within a factor of two; declaring 5 % friction where there is none lowered it from 93 % to 90 %; it also increases command activity. "
+              "Measure the friction before enabling it."]
     if r["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
     if r["conflicts"]:
