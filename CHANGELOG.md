@@ -63,3 +63,7 @@ All results are simulated on the preliminary twin unless stated; nothing has bee
 
 ## End-to-end universal tuning (`tuning/auto_tune.py`)
 - `python -m tuning.auto_tune --datasheet motor.txt --load loads/<id>.yaml` (or `--mesh part.stl --units mm --material aluminium --axis 0 0 1`): datasheet text + load (YAML or CAD mesh) -> universal-law gains, margins, predicted step metrics, share of perturbed plants meeting the spec, warnings (current at stall, Kd = 0, gravity without Ki) and a provenance list (ASSUMED answers, datasheet conflicts, parameter intervals). Example in `results/auto_tune_demo/` (synthetic datasheet). Simulation only, not validated on hardware.
+
+## Stress test against unseen non-idealities (experiment B3, pre-specified; `tuning/stress.py`, `results/stress_b3`)
+- Gains designed on the datasheet linear plant, judged in the full twin with friction (5 % of stall torque), 1 degree backlash, extra delay and noise (zoo motors 5000-5099 x 4 loads). Universal law meets the spec in 95 % of cases ideal and 83 % with everything; Tyreus-Luyben 52 % to 15 %; analytic stage 70 % to 0 %.
+- Negative finding: declaring friction to the universal law (which switches integral action on) meets the spec less often (-16.7 points); `auto_tune` now warns about it. Simulation only; the non-ideality sizes are assumptions.
