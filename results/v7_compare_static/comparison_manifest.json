@@ -1,0 +1,247 @@
+{
+  "args": {
+    "const_candidates": 48,
+    "label": "pre-specified",
+    "n": 200,
+    "n_val": 40,
+    "oracle_candidates": 8,
+    "plant": "spanning",
+    "policy_dir": "ppo_v7",
+    "regimes": [
+      "static"
+    ],
+    "scoring": "corrected",
+    "test_seed0": 140000,
+    "which": "selected"
+  },
+  "commit": "7358de987bb54e833c9a654afe5e4338bf3bba08",
+  "config_sha256": "1e0efd079098d0137c18a66346280fafa0ce78fec7f434028e38dc795d16d7c4",
+  "files_sha256": {
+    "per_episode.csv": "e16a511509929bd3af1c518b045b3a37b95b872b758df45cc8a77a22ef80e683",
+    "selection.json": "463134c25be0862dbed1e08f44123917ca16a05d6cffffbba41e78a403eae7c5",
+    "summary.md": "941ebf7dd3152a2f977d2557d3c90a2dce54fb3c461df0d7d4647adf7c631e48"
+  },
+  "policy_sha256": {
+    "ppo_s10/selected_model.zip": "d88ee4768a9806d111a48c5f94a13cd80f3be032d77ee26fbd3034002fb5ae00",
+    "ppo_s11/selected_model.zip": "43a51fa559e91d83c15c196a7b3a2bd1f851be3a3d1141debf8270e01dd20f67",
+    "ppo_s12/selected_model.zip": "2f7daeb681b7aa1f4e361fdfe0bba57c180b95e0e5d70d48e900914241422499",
+    "ppo_s13/selected_model.zip": "05835aa9acb0c0a3a5355bee0728d037001c4b74e2aab4de5c8b5036dc8fe066",
+    "ppo_s14/selected_model.zip": "753eeceeec06d27c689216d8ad0c56ef7fb94e93e1547183b85b4adefde84126",
+    "ppo_s15/selected_model.zip": "de54ab13501a20a8981d2ef74ed01aa7a0b41cec52f958542380ad03d53cd7b8",
+    "ppo_s16/selected_model.zip": "4873406f4dda6fd39946370981b675a449f47393d55f548974f2ba3c17b71d17",
+    "ppo_s17/selected_model.zip": "95ada98c66d706eb63922f96ea335b92829e5ef9606c521416f154295fa59677",
+    "ppo_s18/selected_model.zip": "3868d11a4b5b879a6803c250254b32e625e224ed92a8845c83d1fd25dd37e8ab",
+    "ppo_s19/selected_model.zip": "26222b87b10d2e9a5a2577ff9d0fff0035b3c2673998310513a0af71ccdadcee",
+    "ppo_s20/selected_model.zip": "966fc3cf08efda1b1a41cfc146928cca29f5adfa234744dde0e80c4c396c593f",
+    "ppo_s21/selected_model.zip": "84b1179f217577d50acf575a908ea8f1a4459ac403a35be627f0a0e0c982d820",
+    "ppo_s22/selected_model.zip": "fe511d3768ebfae6f963b51e9099377652344f0f3d6df88c5cc1640004fc00bf",
+    "ppo_s23/selected_model.zip": "eae9296364bed46349f755933bf2fc4867cc4331296d0a91a01b571e4be10b25",
+    "ppo_s24/selected_model.zip": "9e202b65d0ed048526de5a967748a0dcefd11565a105395827166648a5107b80",
+    "ppo_s25/selected_model.zip": "b4a81672501ea1be7b282fb84668e5212c2fd08ed1aa3c5e0bb952b2cd4e83a1",
+    "ppo_s26/selected_model.zip": "a33d7a5483e83a4034a7630622feb6a5d8e9aeeb3557bd2ad9955cfc2493a44e",
+    "ppo_s27/selected_model.zip": "a28bd17323094c4608116164776d428f4652679c59cc1d7f22fdee373afe8e52",
+    "ppo_s28/selected_model.zip": "24ab7c68bc82b3d3cb173412b580dac0a80ea512346c7db0eab86777164bfed1",
+    "ppo_s29/selected_model.zip": "8067a36f86d59699baf5c4b9dd4adf9605426f8ea3e0097a9ee62a46f3e6e3af"
+  },
+  "policy_training_software": {
+    "ppo_s10": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s11": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s12": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s13": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s14": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s15": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s16": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s17": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s18": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s19": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s20": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s21": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s22": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s23": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s24": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s25": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s26": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s27": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s28": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    },
+    "ppo_s29": {
+      "numpy": "2.4.2",
+      "platform": "Windows AMD64",
+      "python": "3.12.10",
+      "stable_baselines3": "2.9.0",
+      "torch": "2.14.1+cpu"
+    }
+  },
+  "primary_comparison": {
+    "a": "ppo",
+    "b": "best_constant",
+    "regime": "static",
+    "statistic": "paired median difference of return",
+    "subset": "feasible"
+  },
+  "rl_software": {
+    "gymnasium": "1.4.0",
+    "stable_baselines3": "2.9.0",
+    "torch": "2.14.1+cpu"
+  },
+  "script": "simulation/compare_controllers.py",
+  "seeds": [
+    40000,
+    40039,
+    140000,
+    140199
+  ],
+  "selection": {
+    "static": {
+      "best_constant": [
+        29.587870536858457,
+        0.017634071632552723,
+        1.0532531409907815
+      ],
+      "best_constant_val_return": -6.8252458909501,
+      "ppo_selected": "ppo_s26",
+      "ppo_val_return": {
+        "ppo_s10": -6.657376027919324,
+        "ppo_s11": -6.766876813258973,
+        "ppo_s12": -6.839697509948428,
+        "ppo_s13": -6.737466476389969,
+        "ppo_s14": -6.706490016847866,
+        "ppo_s15": -6.786891883367774,
+        "ppo_s16": -6.828516620084093,
+        "ppo_s17": -6.80245186626023,
+        "ppo_s18": -6.883705092444058,
+        "ppo_s19": -6.694184312118618,
+        "ppo_s20": -6.722482761068046,
+        "ppo_s21": -6.818499940892586,
+        "ppo_s22": -6.791402674471129,
+        "ppo_s23": -6.7662891751233785,
+        "ppo_s24": -6.743849252796795,
+        "ppo_s25": -6.846077757123313,
+        "ppo_s26": -6.63466306413658,
+        "ppo_s27": -6.797093983186622,
+        "ppo_s28": -6.717384871472862,
+        "ppo_s29": -6.883933780523695
+      }
+    }
+  },
+  "software": {
+    "numpy": "2.4.2",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "pyyaml": "6.0.1",
+    "scipy": "1.17.1"
+  }
+}

@@ -120,6 +120,31 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 **Reading:** v6 is a further experiment on the same question, designed after v5's results; v5 stays negative. No re-tuning was done on 130000+. The headers of `results/v6_sensitivity/summary.md` and `results/v6_ref_v5/summary.md` say "post hoc": fixed wording of the script.
 
 
+## Pre-specification of experiment v7 (written and committed before its training and before seeds 140000+ were run)
+
+- **Why, and how to read it:** v6 met its primary by +0.022 for one validation-selected training seed while the other four seeds were below the constant by the median (post hoc). That is a statement about five runs. v7 asks the question that matters for any claim: *how often does one training run of this configuration produce a policy above a well-tuned constant?* It is designed after seeing v6, and is a measurement of reliability, not a new attempt to find a winning policy.
+- **Change against v6:** none, except 20 NEW training seeds (10-29; v6 used 0-4). `rl/ppo_v7.yaml` equals `rl/ppo_v6.yaml` apart from the seed list (`tests/test_v7_setup.py`). Same plant (`spanning`), scored reward, 400k decisions, checkpoint selection per seed on validation seeds 40000-40029.
+- **Baselines:** the extended-search constant and the scenario-conditioned rule, cached from v5/v6 (derived on validation seeds only; copied into `results/v7_sensitivity/cache_static`). Neither depends on the policies.
+- **Test seeds:** 140000-140199, never used before, `static` regime only (the primary regime of v5/v6; no multiplicity from other regimes). Run once. Comparison run with `--oracle-candidates 8` (the oracle is not used in this analysis).
+- **Per-seed outcome:** the validation-selected checkpoint of the seed, minus the extended-search constant, paired on the feasible scenarios; SUCCESS if the median difference is positive and its 95 % bootstrap interval excludes zero.
+- **Primary:** the number of successes among the 20 seeds, with its Wilson 95 % interval (`simulation/many_seeds.py`, committed with this pre-specification and tested on synthetic data).
+- **Decision rule (fixed now):** 15 or more of 20 successes -> "training reliably yields a policy above the well-tuned constant on this plant" (Wilson lower bound above one half); 5 or fewer -> "training rarely does" (upper bound below one half); otherwise "sometimes". Whatever the count, a statement about *adaptation* additionally needs the policy to beat the scenario-conditioned rule, which is reported with the same success definition.
+- **Secondary, descriptive (no further decision rules):** distribution of per-seed median and mean differences; number of successes after Holm adjustment over 20; the v6 protocol repeated on four groups of five seeds (pick the highest validation return in each group, report whether it succeeded); Spearman correlation between a seed's validation return and its test median difference; success against the scenario rule.
+- **Not pooled:** the five v6 seeds were evaluated on seeds 130000+ and are reported separately; they are not added to the 20.
+- **No re-tuning** on 140000+. A negative or mixed result is reported as such; there is no second v7 run.
+
+### Result of v7 (seeds 140000-140199, `static`, run once; policies committed at 7358de9, training from bf0a87c)
+
+**Primary:** **7 of 20 training seeds succeed** against the extended-search constant (median difference positive, 95 % interval excluding zero); Wilson 95 % interval for the share 0.18 to 0.57. By the rule fixed beforehand (15 or more reliable, 5 or fewer rare), the reading is: **training sometimes yields a policy above the well-tuned constant on this plant.** It does not do so reliably.
+
+**Size and spread:** per-seed median differences from -0.113 to +0.065 (quartiles -0.030 / -0.006 / +0.028), i.e. at most a few hundredths of a return unit either way. A positive median in 8 of 20 seeds, a positive mean in 13 of 20. After Holm adjustment over 20 tests the same 7 seeds remain significant.
+
+**Adaptation:** none of the 20 seeds beats the scenario-conditioned rule by the same success definition (0 of 20, Wilson 0.00 to 0.16); the median seed is about 0.1 below it. No adaptation claim.
+
+**Descriptive, as pre-specified:** the v6 protocol repeated on four groups of five seeds (pick the highest validation return in each group) picked a succeeding seed in 4 of 4 groups (+0.050, +0.065, +0.021, +0.036); the Spearman correlation between a seed's validation return and its test median difference is +0.82. So validation selection is informative on this plant, which is why v6's selected seed passed while four unselected ones did not. Only four groups: this is a pattern, not a test.
+
+**Reading:** a learned residual controller can be selected to beat a well-tuned constant by a small margin, but only about one training run in three is above it, none is above the simple rule, and the benefit depends on a validation step that costs extra simulation. v7 is a further experiment on the same question; v5's negative result and the withdrawal of the original claim stand. Not pooled with the five v6 seeds (different test seeds). The headers of `results/v7_sensitivity/summary.md` say "post hoc": fixed wording of the script.
+
 ## Pre-specification of benchmark B1: published tuning rules vs this repository's analytic stage (written and committed before motors 2000-2099 were run)
 
 - **What it is, and what it is not:** a simulation benchmark of re-implementable published rules (`tuning/published.py`: Ziegler-Nichols closed-loop in three variants, Tyreus-Luyben, Ziegler-Nichols reaction curve, Cohen-Coon integrating limit, SIMC tight and spec-aware) against this repository's analytic stage (`pole_placement_design`: pole placement at half the allowed settling time, lowered until 45 degrees / 6 dB margins hold). Proprietary autotuners (drive firmware, MATLAB/Simulink PID Tuner, vendor tools) are not reproduced; nothing is claimed about them.

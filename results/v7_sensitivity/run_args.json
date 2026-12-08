@@ -1,0 +1,13 @@
+{
+ "policy_dir": "ppo_v7",
+ "which": "selected",
+ "test_seed0": 140000,
+ "n": 200,
+ "n_val": 40,
+ "random_candidates": 150,
+ "nm_evals": 100,
+ "fit_evals": 250,
+ "pooled": false,
+ "scoring": "corrected",
+ "plant": "spanning"
+}
