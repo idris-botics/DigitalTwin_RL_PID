@@ -302,3 +302,9 @@ Pooled shares: none 38 %, integral 57 %, comp_half 66 %, comp_full 80 %. Frictio
 - **Cases:** sliding friction 2, 5, 10, 20 % x declared/true 0.5, 1, 2; and 2, 5, 10, 20 % declared with no friction.
 - **Primary (Holm over 2):** conditional minus always, share meeting the spec, (1) friction present, (2) friction declared but absent; motors are the unit.
 - **Rule fixed now:** adopt the conditional branch only if the 95 % interval of (1) lies above -5 points AND that of (2) lies above 0. Otherwise the law stays as B6 left it.
+
+## Outcome of B7 (run once on zoo motors 9000-9099, 2026-12-08)
+
+Conditional minus always, share meeting the spec: friction present -0.2 pp [-1.9, +1.6]; friction declared but absent +3.5 pp [+2.1, +5.1] (Holm p 0.0001). **Rule applied as fixed:** the conditional branch is adopted (`tuning.auto_tune` now uses `universal_gains_v2`).
+
+The pooled figures hide a trade-off (descriptive): under-declared by half, the conditional rule does worse than always (10 % friction 54 % against 65 %, 20 % friction 41 % against 56 %), because the predicted error then stays below the limit more often than it should; at 2 % friction and in the absent cases with a small declaration it does better (for example 85 % against 74 %, and 83 % against 71 %). The tool therefore tells the user to declare the upper estimate. Doing nothing at all (`none`) is still best when there is no friction (92 %).

@@ -22,17 +22,20 @@ def test_bare_shaft_gives_gains_that_match_the_universal_law_and_a_complete_repo
         assert needle in md
 
 
-def test_declared_friction_adds_integral_action_and_offers_compensation_as_an_alternative():
+def test_declared_friction_adds_integral_action_only_when_the_predicted_error_needs_it():
     from tuning.loads import load_load
     import dataclasses
 
-    plain = auto_tune.tune(datasheet(), load_load("bare_shaft"), motor_id="demo")
-    r = auto_tune.tune(datasheet(), dataclasses.replace(load_load("bare_shaft"), coulomb=0.01), motor_id="demo")
-    c = r["friction_compensation"]
-    assert plain["gains"]["Ki"] == 0.0 and r["gains"]["Ki"] > 0.0
-    assert c["pd_gains"] == plain["gains"] and c["volts"] > 0.0 and c["error_without_deg"] > 0.0 and plain["friction_compensation"] is None
-    md = auto_tune.render(r)
-    assert "instead of" in md and "friction compensation" not in auto_tune.render(plain)
+    bare = load_load("bare_shaft")
+    plain = auto_tune.tune(datasheet(), bare, motor_id="demo")
+    small = auto_tune.tune(datasheet(), dataclasses.replace(bare, coulomb=1e-4), motor_id="demo")
+    assert small["gains"] == plain["gains"] and small["friction_compensation"] is None
+    assert any("declare the upper estimate" in w for w in small["warnings"])
+    large = auto_tune.tune(datasheet(), dataclasses.replace(bare, coulomb=0.2), motor_id="demo")
+    c = large["friction_compensation"]
+    assert plain["gains"]["Ki"] == 0.0 and large["gains"]["Ki"] > 0.0
+    assert c["volts"] > 0.0 and c["pd_gains"]["Ki"] == 0.0 and c["error_without_deg"] > bare.accuracy_deg
+    assert "instead of" in auto_tune.render(large) and "friction compensation" not in auto_tune.render(plain)
 
 
 def test_compensation_is_not_offered_for_a_gravity_load_with_friction():

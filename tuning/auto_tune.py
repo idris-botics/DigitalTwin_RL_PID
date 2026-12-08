@@ -44,7 +44,8 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
     drivable = check_drivable(cfg, load)
     plant = benchmark.linear_plant(cfg, load)
     params, prov = universal.load_fitted()
-    gains = universal.universal_gains(plant, load, params)
+    torque_per_volt = stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"]
+    gains = universal.universal_gains_v2(plant, load, params, torque_per_volt)     # equals universal_gains unless friction is declared
     margins = plant.margins(*gains)
     ctxs = optimize.contexts(load)
     ev = optimize.evaluate(cfg, load, np.array([gains]), ctxs, optimize.plant_arrays(cfg, None, 1))
@@ -68,14 +69,17 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
     compensation = None
     if load.coulomb > 0.0:
         pd_gains = universal.universal_gains(plant, load, params, integral_on_friction=False)
-        torque_per_volt = stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"]
         pd_error = math.degrees(universal.friction_error_rad(pd_gains[0], torque_per_volt, load.coulomb))
         if load.gravity:
             warnings.append("the load declares Coulomb friction on a gravity load: the gains already carry integral action; friction compensation was only tested for free-inertia loads and is not offered")
+        elif gains[1] == 0.0:
+            warnings.append(f"the load declares {load.coulomb:g} N m of Coulomb friction. The joint would stop about {pd_error:.3g} deg short, within the accuracy limit "
+                            f"of {load.accuracy_deg:g} deg, so no integral action is added. If the friction could be higher than declared, declare the upper estimate: "
+                            "under-declared friction is the case in which this choice does worse (B7)")
         else:
             warnings.append(f"the load declares {load.coulomb:g} N m of Coulomb friction. Without integral action the joint would stop about {pd_error:.3g} deg short "
-                            f"(accuracy limit {load.accuracy_deg:g} deg), so the gains include integral action. In simulation (B6) that met the spec more often than none "
-                            "when the friction was there and clearly less often when it was not: measure it")
+                            f"(accuracy limit {load.accuracy_deg:g} deg), so the gains include integral action. If the friction is not really there, integral action "
+                            "makes the spec less likely to be met (B6): measure it")
             compensation = dict(volts=float(friction_compensation_volts(load.coulomb, torque_per_volt)), width_deg=float(load.accuracy_deg),
                                 pd_gains=dict(Kp=pd_gains[0], Ki=pd_gains[1], Kd=pd_gains[2]), error_without_deg=float(pd_error),
                                 law="V * clip((reference - measured) / width, -1, 1), added to the output of the PD gains")
