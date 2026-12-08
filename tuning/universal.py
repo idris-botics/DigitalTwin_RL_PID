@@ -5,10 +5,12 @@ Given the linear plant (``tuning.linear.LinearPlant``: from a datasheet-derived 
 
     wn0 = 4 / (zeta * settle_frac * max_settling_s),   lowered by 10 % steps until phase margin >= min_pm_deg and gain margin >= min_gm_db
 
-with Ki = ki_ratio * Kp * wn ONLY when the load is a gravity load (``Load.gravity``) and Ki = 0 otherwise: an arm holding weight needs integral action to meet an
-accuracy spec, while for a free inertia load it only adds overshoot (found on the training motors: a single fixed ratio serves one family or the other, see
-paper/decision_log.md). Declared Coulomb friction does NOT switch integral action on: it did until experiments B3 and B4 showed that it met the spec less often
-(``integral_on_friction=True`` reproduces the old behaviour for those studies). The five numbers ``UniversalParams`` are the ONLY fitted quantities. They are fitted once, on training motors, by
+with Ki = ki_ratio * Kp * wn ONLY when the load is a gravity load (``Load.gravity``) or declares Coulomb friction, and Ki = 0 otherwise: an arm holding weight or a
+joint with friction needs integral action to meet an accuracy spec, while for a frictionless free inertia it only adds overshoot (found on the training motors: a
+single fixed ratio serves one family or the other, see paper/decision_log.md). The friction branch was removed after experiments B3 and B4 and restored after B6:
+B3/B4 had used a friction model that cannot hold a joint at rest, and with stick-slip friction the branch meets the spec more often (``integral_on_friction=False``
+gives the law without it). A declared friction that is not there costs: B6 measured 29 points fewer cases meeting the spec.
+The five numbers ``UniversalParams`` are the ONLY fitted quantities. They are fitted once, on training motors, by
 ``tuning/fit_universal.py`` and stored with their provenance in ``tuning/universal_params.json``; the law itself has no motor- or load-specific
 constants, so one parameter set serves every motor and load the plant model can describe ("universal" means that and nothing more: it is
 not a claim about real hardware). ``DEFAULT`` is the analytic stage as benchmarked in B1 (settle_frac 0.5, 45 deg, 6 dB, no integral action).
@@ -58,7 +60,7 @@ def clip(p: UniversalParams) -> UniversalParams:
     return UniversalParams(**{k: min(max(v, BOUNDS[k][0]), BOUNDS[k][1]) for k, v in d.items()})
 
 
-def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT, *, integral_on_friction: bool = False) -> Gains:
+def universal_gains(plant: LinearPlant, spec: Load, params: UniversalParams = DEFAULT, *, integral_on_friction: bool = True) -> Gains:
     p = clip(params)
     loaded = bool(spec.gravity or (integral_on_friction and spec.coulomb > 0.0))
     r = analytic.design(plant, settle_s=p.settle_frac * spec.max_settling_s, min_pm_deg=p.min_pm_deg, min_gm_db=p.min_gm_db, zeta=p.zeta,

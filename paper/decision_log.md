@@ -257,3 +257,39 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 ## Correction to the B3 pre-specification: motor 5001 had been used before (2026-12-08)
 
 The B3 pre-specification calls zoo motors 5000-5099 "never used". That is wrong for one of them: motor 5001 supplied the synthetic datasheet of the `auto_tune` demo (`results/auto_tune_demo/`) and of `tests/test_auto_tune.py`, both written before B3. No parameter, rule or threshold was changed from what that motor showed. Recomputing the three B3 primary comparisons without motor 5001 (post hoc) gives +67.9 pp [+61.4, +73.7], +81.5 pp [+75.4, +86.9] and -16.8 pp [-23.2, -11.1], against the reported +68.0, +81.7 and -16.7 pp. The B3 conclusions are unchanged.
+
+## CORRECTION (2026-12-08): the friction results of B3, B4 and B5 are not valid
+
+B3, B4 and B5 modelled joint Coulomb friction with the twin's smooth term `tau_c tanh(omega / 0.01)`, evaluated once per control step. It is zero at zero speed, so it cannot hold a joint at rest; the joint creeps onto the target. For a PD loop the steady-state error under Coulomb friction is `tau_c / (Kp x output torque per volt)`. On 24 training cases at 10 % friction: textbook 1.715 deg, a stick-slip model 1.714 deg, the smooth model 0.109 deg. Sharpening the smooth term does not fix it.
+
+Affected: every number involving friction in B3 (the `friction` and `all` conditions, and the "declaring friction hurts" comparison), the whole of B4 and therefore the removal of the law's friction branch, the whole of B5, and the friction text printed by `tuning.auto_tune`. Not affected: B1, U1, B2 and the RL studies (no joint friction), and B3's `ideal`, `backlash` and `latency` conditions. These results are WITHDRAWN until re-measured (B6).
+
+## Pre-specification of B6: friction with a stick-slip model (recorded BEFORE zoo motors 8000-8099 were run)
+
+- **Seen before this was written:** training motors 1000-1007 only. There, under stick-slip friction, integral action and full-strength compensation met the spec more often than doing nothing and than half-strength compensation.
+- **Model:** `tuning.stiction.StictionMotor`; breakaway = 1.5 x sliding friction (assumed). Sensitivity run of part 1 with 1.0.
+- **Test motors:** zoo seeds 8000-8099, not used before. Run once.
+- **Part 1:** free-inertia loads (ratio 0, 1, 4) with 1 deg backlash, 2 extra samples of delay, 1 count noise. Methods: `none` (universal law), `integral` (the removed friction branch), `comp_half`, `comp_full`. Sliding friction 5, 10, 20 % of stall torque x declared/true 0.5, 1, 2.
+- **Primary (Holm over 3):** share meeting the spec, `comp_half - none`, `integral - none`, `comp_full - comp_half`; motors are the unit (bootstrap interval, sign-flip p).
+- **Secondary:** the same shares when 5, 10 or 20 % friction is declared and none is present.
+- **Part 2 (descriptive):** B3's `friction` and `all` conditions at 5 %, four load families, B3's four methods.
+- **Rules fixed now** (`tuning.stiction.decide`): the friction branch of the universal law is restored if the 95 % interval of `integral - none` is entirely above 0. Compensation stays on offer if `comp_half - none` or `comp_full - none` is entirely above 0. Its strength becomes full only if `comp_full - comp_half` is entirely above 0 AND full strength with 5 % falsely declared loses at most 10 points against `none`; otherwise half.
+
+
+## Outcome of B6 (run once on zoo motors 8000-8099, 2026-12-08)
+
+| primary comparison (free-inertia loads, friction there) | difference in share meeting the spec [95 % CI] | Holm p |
+|---|---|---|
+| comp_half - none | +27.6 pp [+24.8, +30.4] | 0.00015 |
+| integral - none | +19.0 pp [+12.7, +25.4] | 0.00015 |
+| comp_full - comp_half | +13.8 pp [+11.9, +15.8] | 0.00015 |
+
+Pooled shares: none 38 %, integral 57 %, comp_half 66 %, comp_full 80 %. Friction declared but absent (5 % declared): integral -29.3 pp, comp_half -7.7 pp, comp_full -21.0 pp; larger false declarations cost compensation more (comp_half -38.0 pp at 20 %). The sensitivity run with breakaway = sliding friction gives the same picture (+28.4, +20.6, +13.4 pp).
+
+**Rules applied as fixed:** the friction branch of the universal law is restored (the default is again `integral_on_friction=True`); compensation stays on offer at half strength (full strength exceeds the 10-point limit on a false 5 % declaration).
+
+**B3 again (descriptive, 5 % stick-slip friction):** with all non-idealities the universal law as it was in B3 (no integral action for friction) meets the spec in 64 % of cases (reported before: 83 %), with the restored branch 72 %, Tyreus-Luyben 15 %, the analytic stage 0 %. Post hoc, universal (restored) minus Tyreus-Luyben: +57.5 pp [+50.2, +64.5]. B3's third primary comparison ("declaring friction hurts") is reversed: friction only, free-inertia, 47 % without integral action against 66 % with it.
+
+**Post hoc:** comp_half minus integral +8.6 pp [+3.0, +14.1]. Not pre-specified, and no rule follows from it.
+
+**What this does not settle:** the stick-slip model is itself idealised (no velocity or position dependence, assumed breakaway ratio); compensation on gravity loads and in combination with integral action is untested; integral action leaves 9-24 % of cases still moving at the end of the run.

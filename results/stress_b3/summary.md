@@ -1,5 +1,7 @@
 # Experiment B3: stress test of the gains against unseen non-idealities (simulation only, pre-validation)
 
+> **WITHDRAWN (2026-12-08):** the `friction` and `all` conditions and the third primary comparison are INVALID (the `ideal`, `backlash` and `latency` conditions stand). The friction model used here is zero at rest, so the joint creeps onto its target. See `paper/decision_log.md` and `results/stick_slip_b6/`.
+
 400 cases = 100 held-out synthetic motors (zoo seeds 5000-5099) x load families ['ratio0', 'ratio1', 'ratio4', 'gravity2']; gains from the datasheet-derived LINEAR plant, judged in the full Python twin of the true motor. Friction 5% of stall torque, backlash 1 deg, +2 samples delay and 1 count rms noise.
 
 ## Primary (pre-specified): paired difference in the share of cases meeting the spec, exact McNemar, Holm over 3; interval by bootstrap over motors

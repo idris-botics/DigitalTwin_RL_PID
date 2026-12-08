@@ -56,7 +56,7 @@ class FeedforwardModel:
         return self.R * i + self.Ke * w_m
 
 
-FRICTION_FRACTION = 0.5          # compensate only half the declared friction: over-compensation destabilises the settled joint (experiment B5 notes)
+FRICTION_FRACTION = 0.5          # compensate only half the declared friction: full strength loses too much when the friction is not there (rule fixed before B6)
 
 
 def friction_compensation_volts(tau_coulomb_Nm: float, torque_per_volt_Nm: float, fraction: float = FRICTION_FRACTION) -> float:

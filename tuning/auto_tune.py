@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import sys
 from typing import Optional
@@ -63,15 +64,21 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
     if load.max_current_A is not None and nominal["peak_i"] > load.max_current_A:
         warnings.append(f"peak current {nominal['peak_i']:.3g} A exceeds the load's limit of {load.max_current_A:g} A (the gain law does not use that limit)")
     if load.coulomb > 0.0:
-        warnings.append("the predicted metrics and the perturbed-plant share below do NOT include the declared Coulomb friction")
+        warnings.append("the predicted metrics and the perturbed-plant share do NOT include the declared Coulomb friction")
     compensation = None
-    if load.coulomb > 0.0 and not load.gravity:
-        volts = friction_compensation_volts(load.coulomb, stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"])
-        compensation = dict(volts=float(volts), width_deg=float(load.accuracy_deg), law="V * clip((reference - measured) / width, -1, 1), added to the PID output")
-        warnings.append("the load declares Coulomb friction: the gains do not change for it (integral action did worse, B3/B4); an optional compensation term is listed below. "
-                        "It is NOT part of the exported controller and has only been tested in simulation with a smooth friction model")
-    elif load.coulomb > 0.0:
-        warnings.append("the load declares Coulomb friction on a gravity load: friction compensation was only tested for free-inertia loads and is not offered")
+    if load.coulomb > 0.0:
+        pd_gains = universal.universal_gains(plant, load, params, integral_on_friction=False)
+        torque_per_volt = stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"]
+        pd_error = math.degrees(universal.friction_error_rad(pd_gains[0], torque_per_volt, load.coulomb))
+        if load.gravity:
+            warnings.append("the load declares Coulomb friction on a gravity load: the gains already carry integral action; friction compensation was only tested for free-inertia loads and is not offered")
+        else:
+            warnings.append(f"the load declares {load.coulomb:g} N m of Coulomb friction. Without integral action the joint would stop about {pd_error:.3g} deg short "
+                            f"(accuracy limit {load.accuracy_deg:g} deg), so the gains include integral action. In simulation (B6) that met the spec more often than none "
+                            "when the friction was there and clearly less often when it was not: measure it")
+            compensation = dict(volts=float(friction_compensation_volts(load.coulomb, torque_per_volt)), width_deg=float(load.accuracy_deg),
+                                pd_gains=dict(Kp=pd_gains[0], Ki=pd_gains[1], Kd=pd_gains[2]), error_without_deg=float(pd_error),
+                                law="V * clip((reference - measured) / width, -1, 1), added to the output of the PD gains")
     if load.gravity and gains[1] == 0.0:
         warnings.append("gravity load but Ki = 0: expect a steady-state error")
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]
@@ -98,11 +105,13 @@ def render(r: dict) -> str:
          "versus about half for the best published rule. That is not a statement about this motor."]
     c = r.get("friction_compensation")
     if c:
-        L += ["", "## Optional friction compensation (opt-in)", "",
-              f"- `u_extra = {c['volts']:.4g} V * clip((reference - measured) / {c['width_deg']:g} deg, -1, 1)`, added to the PID output (`controllers.feedforward.FrictionCompensation`).",
-              "- It is half the voltage equivalent of the declared friction. In simulation (B5: backlash, delay and noise included) it raised the share meeting the spec by 14 points on free-inertia loads "
-              "with the friction estimate within a factor of two; declaring 5 % friction where there is none lowered it from 93 % to 90 %; it also increases command activity. "
-              "Measure the friction before enabling it."]
+        p = c["pd_gains"]
+        L += ["", "## Alternative to integral action: friction compensation (opt-in)", "",
+              f"- Use Kp = {p['Kp']:.6g}, Ki = {p['Ki']:.6g}, Kd = {p['Kd']:.6g} **instead of** the gains above, plus `u_extra = {c['volts']:.4g} V * clip((reference - measured) / {c['width_deg']:g} deg, -1, 1)` "
+              "(`controllers.feedforward.FrictionCompensation`). Adding it to the integral gains was not tested.",
+              "- It is half the voltage equivalent of the declared friction. Simulation with stick-slip friction, free-inertia loads, friction estimate within a factor of two (B6): "
+              "share meeting the spec 38 % with neither remedy, 57 % with integral action, 66 % with this compensation (the last two compared after the fact).",
+              "- If the declared friction is not there, the spec is met less often than with plain PD: 8 points less at 5 % of stall torque declared, 21 at 10 %, 38 at 20 %. It is not in the exported controller."]
     if r["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
     if r["conflicts"]:
