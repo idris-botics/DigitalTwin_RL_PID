@@ -1,5 +1,7 @@
 # Experiment B5: half-strength friction compensation (simulation only, pre-validation)
 
+> **WITHDRAWN (2026-12-08):** this whole experiment is INVALID. The friction model used here is zero at rest, so the joint creeps onto its target. See `paper/decision_log.md` and `results/stick_slip_b6/`.
+
 300 free-inertia cases = 100 held-out synthetic motors (zoo seeds 7000-7099) x inertia ratios 0/1/4; full twin with backlash, delay and noise.
 
 ## Primary (pre-specified): compensated minus none, share meeting the spec over true friction 5/10/20 % x declared/true 0.5/1/2 (motors as the unit)

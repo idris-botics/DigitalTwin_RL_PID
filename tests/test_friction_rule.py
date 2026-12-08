@@ -46,5 +46,6 @@ def test_the_law_ignores_declared_friction_but_keeps_integral_action_for_gravity
     _, est_cfg, load = case()
     plant = benchmark.linear_plant(est_cfg, load)
     params = universal.load_fitted()[0]
-    assert universal.universal_gains(plant, dataclasses.replace(load, coulomb=1.0), params) == universal.universal_gains(plant, load, params)
+    assert universal.universal_gains(plant, dataclasses.replace(load, coulomb=1.0), params, integral_on_friction=False) == universal.universal_gains(plant, load, params)
+    assert universal.universal_gains(plant, dataclasses.replace(load, coulomb=1.0), params)[1] > 0.0
     assert universal.universal_gains(plant, dataclasses.replace(load, gravity=True), params)[1] > 0.0

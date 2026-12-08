@@ -274,3 +274,22 @@ Affected: every number involving friction in B3 (the `friction` and `all` condit
 - **Secondary:** the same shares when 5, 10 or 20 % friction is declared and none is present.
 - **Part 2 (descriptive):** B3's `friction` and `all` conditions at 5 %, four load families, B3's four methods.
 - **Rules fixed now** (`tuning.stiction.decide`): the friction branch of the universal law is restored if the 95 % interval of `integral - none` is entirely above 0. Compensation stays on offer if `comp_half - none` or `comp_full - none` is entirely above 0. Its strength becomes full only if `comp_full - comp_half` is entirely above 0 AND full strength with 5 % falsely declared loses at most 10 points against `none`; otherwise half.
+
+
+## Outcome of B6 (run once on zoo motors 8000-8099, 2026-12-08)
+
+| primary comparison (free-inertia loads, friction there) | difference in share meeting the spec [95 % CI] | Holm p |
+|---|---|---|
+| comp_half - none | +27.6 pp [+24.8, +30.4] | 0.00015 |
+| integral - none | +19.0 pp [+12.7, +25.4] | 0.00015 |
+| comp_full - comp_half | +13.8 pp [+11.9, +15.8] | 0.00015 |
+
+Pooled shares: none 38 %, integral 57 %, comp_half 66 %, comp_full 80 %. Friction declared but absent (5 % declared): integral -29.3 pp, comp_half -7.7 pp, comp_full -21.0 pp; larger false declarations cost compensation more (comp_half -38.0 pp at 20 %). The sensitivity run with breakaway = sliding friction gives the same picture (+28.4, +20.6, +13.4 pp).
+
+**Rules applied as fixed:** the friction branch of the universal law is restored (the default is again `integral_on_friction=True`); compensation stays on offer at half strength (full strength exceeds the 10-point limit on a false 5 % declaration).
+
+**B3 again (descriptive, 5 % stick-slip friction):** with all non-idealities the universal law as it was in B3 (no integral action for friction) meets the spec in 64 % of cases (reported before: 83 %), with the restored branch 72 %, Tyreus-Luyben 15 %, the analytic stage 0 %. Post hoc, universal (restored) minus Tyreus-Luyben: +57.5 pp [+50.2, +64.5]. B3's third primary comparison ("declaring friction hurts") is reversed: friction only, free-inertia, 47 % without integral action against 66 % with it.
+
+**Post hoc:** comp_half minus integral +8.6 pp [+3.0, +14.1]. Not pre-specified, and no rule follows from it.
+
+**What this does not settle:** the stick-slip model is itself idealised (no velocity or position dependence, assumed breakaway ratio); compensation on gravity loads and in combination with integral action is untested; integral action leaves 9-24 % of cases still moving at the end of the run.

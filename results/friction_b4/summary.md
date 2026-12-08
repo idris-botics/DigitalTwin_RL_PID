@@ -1,5 +1,7 @@
 # Experiment B4: integral action for declared friction (simulation only, pre-validation)
 
+> **WITHDRAWN (2026-12-08):** this whole experiment is INVALID. The friction model used here is zero at rest, so the joint creeps onto its target. See `paper/decision_log.md` and `results/stick_slip_b6/`.
+
 300 free-inertia cases = 100 held-out synthetic motors (zoo seeds 6000-6099) x inertia ratios 0/1/4, at friction levels [0.0, 0.02, 0.05, 0.1, 0.2] of stall torque; full twin.
 
 ## Primary (pre-specified): share meeting the spec, never-integral minus always-integral for declared friction, pooled over friction 2/10/20 %; motors are the unit (sign-flip p)

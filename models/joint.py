@@ -13,6 +13,8 @@ Conventions (must match the browser page and the trainer exactly):
   * Inertia is reflected to the MOTOR shaft as J_out / N^2 (the demos use the same m*L^2/ratio^2 form).
   * Friction: viscous B_joint*omega_out and smooth Coulomb tau_c*tanh(omega_out/omega_eps); the smooth sign
     avoids a discontinuity that would upset fixed-step RK4.
+    LIMITATION: this term is zero at zero speed and cannot hold the joint at rest, so a controlled joint creeps onto its target; do not use it to judge
+    steady-state error under friction (tuning/stiction.py has a stick-slip model).
 
 Gearbox backlash is not part of this class: it is an opt-in play between gear train and joint in
 models/gearbox.py (`gearbox.backlash_deg`, 0 by default). Not implemented (TODO): torsional compliance.

@@ -255,6 +255,9 @@ def recommend(motor_id: str, load_id: str, *, tier: Tier = Tier.ESTIMATE, seed: 
     if rated is not None and predictions["peak current [A]"]["p95"] > 1.2 * rated:
         warnings.append(f"predicted peak current reaches {predictions['peak current [A]']['p95']:.1f} A in some plausible plants, above the {rated:g} A rating: "
                         "set a driver current limit (config driver.current_limit_A) and re-run")
+    if load.coulomb > 0.0:
+        warnings.append("the load declares Coulomb friction: the twin's smooth friction model cannot hold a joint at rest, so the predictions understate the final error "
+                        "(see tuning/stiction.py and experiment B6)")
     next_key = model.least_certain()[0]
     settings = dict(seed=seed, n_train_plants=n_train_plants, n_test_plants=n_test_plants, popsize=popsize, maxiter=maxiter, restarts=restarts,
                     min_pm_deg=min_pm, min_gm_db=min_gm, cost_weights=optimize.COST_WEIGHTS, risk=f"mean + {optimize.RISK_WEIGHT} x mean of worst {optimize.RISK_FRACTION:.0%}")
