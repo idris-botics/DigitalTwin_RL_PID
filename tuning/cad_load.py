@@ -16,7 +16,7 @@ Quantities (all about the joint axis ``a`` through ``pivot`` ``p``, with ``r`` =
 
 The tuners' load model is a payload on an arm (``tuning.loads.Load``), so the body is replaced by the EQUIVALENT POINT MASS with the same J and M:
 ``length = J / M``, ``mass = M^2 / J`` (exact for the linear model: the batch simulator and ``LinearPlant`` only use J and the gravity moment; if
-M is negligible the body is treated as gravity-free with ``length = 0.1 m``). Rigid body, constant density, gravity in the plane of motion only.
+M is negligible the body is treated as gravity-free with ``length = 0.1 m``). Rigid body, constant density; the joint axis is assumed horizontal unless the gravity direction (``--down``) is given.
 
     python -m tuning.cad_load part.stl --units mm --material aluminium --axis 0 0 1 --pivot 0 0 0 [--write-load loads/part.yaml]
 """
@@ -100,8 +100,12 @@ def _unit_axis(axis: Sequence[float]) -> np.ndarray:
 
 
 def from_mesh(mesh, *, units: str, axis: Sequence[float], pivot: Sequence[float] = (0.0, 0.0, 0.0), material: Optional[str] = None,
-              mass_kg: Optional[float] = None, density: Optional[float] = None, pivot_units: Optional[str] = None) -> CadLoad:
-    """Mass properties of ``mesh`` about the axis. Exactly one of ``mass_kg``, ``density`` or ``material`` must be given (nothing is guessed)."""
+              mass_kg: Optional[float] = None, density: Optional[float] = None, pivot_units: Optional[str] = None,
+              down: Optional[Sequence[float]] = None) -> CadLoad:
+    """Mass properties of ``mesh`` about the axis. Exactly one of ``mass_kg``, ``density`` or ``material`` must be given (nothing is guessed).
+
+    ``down`` is the direction of gravity in mesh coordinates. Only its component across the joint axis loads the joint, so a vertical axis gives a
+    gravity-free load. Without it the axis is ASSUMED horizontal."""
     if units not in UNIT_SCALE:
         raise CadLoadError(f"units must be one of {sorted(UNIT_SCALE)} (they are never guessed), got {units!r}")
     if sum(x is not None for x in (mass_kg, density, material)) != 1:
@@ -145,15 +149,27 @@ def from_mesh(mesh, *, units: str, axis: Sequence[float], pivot: Sequence[float]
     j = float(a @ i_p @ a)
     r_perp = r - float(r @ a) * a
     moment = float(total * np.linalg.norm(r_perp))
+    across = 1.0
+    if down is not None:
+        d = np.asarray(down, float)
+        if np.linalg.norm(d) < 1e-12:
+            raise CadLoadError("the gravity direction must be a non-zero vector")
+        d = d / np.linalg.norm(d)
+        across = float(np.linalg.norm(d - float(d @ a) * a))
+        across = 0.0 if across < 1e-6 else across
+        moment *= across
+        notes.append(f"GIVEN: gravity direction; {across * 100:.3g} % of gravity acts across the joint axis. The tuners measure angles from the hanging position")
+    else:
+        notes.append("ASSUMED: the joint axis is horizontal (all of gravity acts across it); give the gravity direction if the axis is vertical or tilted")
     gravity = moment * G > 1e-6 * max(j, 1e-12)               # a lever arm that is negligible against the inertia is treated as gravity-free
     if gravity:
         length, mass = j / moment, moment ** 2 / j
     else:
         length, mass = EQUIVALENT_ARM_M, j / EQUIVALENT_ARM_M ** 2
-        notes.append("the centre of mass lies on the joint axis: treated as gravity-free")
+        notes.append("the joint axis is vertical: treated as gravity-free" if across == 0.0 else "the centre of mass lies on the joint axis: treated as gravity-free")
     if length > 2.0 * float(np.linalg.norm(m.bounds[1] - m.bounds[0])) and gravity:
         notes.append("LIKELY: the equivalent lever arm is much longer than the body; the body is nearly balanced and the gravity moment is small against its inertia")
-    notes.append("ASSUMED: rigid body, uniform density, gravity acts in the plane of motion; no cables, fasteners or hollow regions beyond the mesh")
+    notes.append("ASSUMED: rigid body, uniform density; no cables, fasteners or hollow regions beyond the mesh")
     return CadLoad(mass_kg=total, com_m=[float(x) for x in com], inertia_axis_kgm2=j, gravity_moment_kgm=moment, volume_m3=vol,
                    bbox_m=[float(x) for x in (m.bounds[1] - m.bounds[0])], watertight=watertight, density_kg_m3=float(rho), density_source=src,
                    axis=[float(x) for x in a], pivot_m=[float(x) for x in p], equivalent_length_m=float(length), equivalent_mass_kg=float(mass), gravity=bool(gravity), notes=notes)
@@ -191,6 +207,7 @@ def main(argv=None) -> int:
     ap.add_argument("--units", required=True, choices=sorted(UNIT_SCALE), help="units of the mesh coordinates (never guessed)")
     ap.add_argument("--axis", type=float, nargs=3, required=True)
     ap.add_argument("--pivot", type=float, nargs=3, default=[0.0, 0.0, 0.0], help="a point on the joint axis, in mesh units")
+    ap.add_argument("--down", type=float, nargs=3, default=None, help="direction of gravity in mesh coordinates (default: the axis is assumed horizontal)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--material", choices=sorted(DENSITY))
     g.add_argument("--mass-kg", type=float)
@@ -198,7 +215,7 @@ def main(argv=None) -> int:
     ap.add_argument("--write-load", default=None, help="write a loads/<id>.yaml for the tuners")
     a = ap.parse_args(argv)
     try:
-        c = from_mesh(read_mesh(a.mesh), units=a.units, axis=a.axis, pivot=a.pivot, material=a.material, mass_kg=a.mass_kg, density=a.density)
+        c = from_mesh(read_mesh(a.mesh), units=a.units, axis=a.axis, pivot=a.pivot, material=a.material, mass_kg=a.mass_kg, density=a.density, down=a.down)
     except CadLoadError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

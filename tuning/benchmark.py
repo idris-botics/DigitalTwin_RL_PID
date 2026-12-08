@@ -64,7 +64,8 @@ def make_gravity_load(cfg: dict, margin: float = 2.0) -> Load:
 
 
 def linear_plant(cfg: dict, load: Load) -> LinearPlant:
-    return LinearPlant.from_cfg(cfg, payload_kg=load.payload_nominal_kg, arm_length_m=load.arm_length_m, gravity=load.gravity, target_deg=90.0)
+    return LinearPlant.from_cfg(cfg, payload_kg=load.payload_nominal_kg, arm_length_m=load.arm_length_m, arm_mass_kg=load.arm_mass_kg, gravity=load.gravity,
+                                viscous=load.viscous, target_deg=90.0)
 
 
 def meets_spec(m: Dict[str, float], load: Load) -> bool:
