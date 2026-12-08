@@ -71,17 +71,27 @@ def load_load(load_id: str, loads_dir: pathlib.Path = LOADS_DIR) -> Load:
         raise LoadError(f"{path.name}: missing field {exc}") from exc
     if load.payload_min_kg > load.payload_max_kg:
         raise LoadError(f"{path.name}: payload min exceeds max")
+    if load.max_voltage_V is not None and not float(load.max_voltage_V) > 0.0:
+        raise LoadError(f"{path.name}: max_voltage_V must be positive")
     if load.trajectory != "step":
         raise LoadError(f"{path.name}: trajectory {load.trajectory!r} is not supported yet (only 'step'); ramp/trapezoid/sinusoid are follow-ups")
     return load
 
 
-def check_drivable(cfg: dict, load: Load, *, v_pct: float = 100.0) -> List[dict]:
+def voltage_limit(cfg: dict, load: Load) -> float:
+    """The largest command voltage the load/task allows: its ``max_voltage_V``, never above the supply."""
+    supply = cfg["supply"]["V_rated"]
+    return supply if load.max_voltage_V is None else min(float(load.max_voltage_V), supply)
+
+
+def check_drivable(cfg: dict, load: Load, *, v_pct: Optional[float] = None) -> List[dict]:
     """Feasibility of every (payload extreme, target) pair. Raises ``LoadError`` with numbers if any is infeasible."""
+    if v_pct is None:
+        v_pct = 100.0 * voltage_limit(cfg, load) / cfg["supply"]["V_rated"]
     rows, bad = [], []
     for m in (load.payload_min_kg, load.payload_max_kg):
         for tgt in load.targets_deg:
-            f = feasibility(cfg, m, load.arm_length_m, tgt, gravity=load.gravity, v_pct=v_pct, arm_mass_kg=load.arm_mass_kg)
+            f = feasibility(cfg, m, load.arm_length_m, tgt, gravity=load.gravity, v_pct=v_pct, arm_mass_kg=load.arm_mass_kg, arm_cg_m=load.arm_length_m / 2.0)
             rows.append(dict(payload_kg=m, target_deg=tgt, **{k: f[k] for k in ("tau_hold_peak", "tau_avail", "margin_path", "status")}))
             if f["status"] == "infeasible":
                 bad.append(f"payload {m:g} kg to {tgt:g} deg needs {f['tau_hold_peak']:.3g} N.m but the motor gives {f['tau_avail']:.3g} N.m "

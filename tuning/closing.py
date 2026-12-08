@@ -119,7 +119,8 @@ def simulate_relay(cfg: dict, d_volts: float, hysteresis_rad: float, *, t_end: f
     from models.factory import build_twin_from_config
     from models.joint import Joint, JointParams
 
-    j = Joint(JointParams(payload_mass_kg=payload_kg, arm_length_m=load.arm_length_m if load else 0.0, gravity_on=False))
+    j = Joint(JointParams(payload_mass_kg=payload_kg, arm_length_m=load.arm_length_m if load else 0.0, arm_mass_kg=load.arm_mass_kg if load else 0.0,
+                          gravity_on=bool(load.gravity) if load else False, B_joint=load.viscous if load else 0.0))
     tw = build_twin_from_config(cfg, 1.0, 0.0, 0.0, joint=j, seed=seed)
     tw.pid = RelayController(d_volts, hysteresis_rad)
     log = tw.run(0.0, int(round(t_end / tw.dt)))
