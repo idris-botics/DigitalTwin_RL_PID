@@ -253,3 +253,7 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 **Per case (descriptive, none -> compensated):** 5 % friction 86 % -> 92-94 %; 10 % 76 % -> 83 % (half-declared) / 92 % / 95 % (double-declared); 20 % 62 % -> 74 % / 83 % / 95 %. Because only half the declared value is applied, over-declaring by 2x did no harm in these cases and gave the largest gain; under-declaring gives less. **Costs:** guard case (no friction, 5 % declared) 93 % -> 90 %; command activity rises in every case (90th-percentile mean voltage step 0.050 to 0.055-0.10 of V_max).
 
 **Reading:** inside this simulation a simple, parameter-light term recovers much of what friction takes away. The smooth friction model has no true stiction or Stribeck effect, so the gain on hardware is likely smaller and a limit cycle is possible; gravity loads were not tested; the exported controller does not include the term.
+
+## Correction to the B3 pre-specification: motor 5001 had been used before (2026-12-08)
+
+The B3 pre-specification calls zoo motors 5000-5099 "never used". That is wrong for one of them: motor 5001 supplied the synthetic datasheet of the `auto_tune` demo (`results/auto_tune_demo/`) and of `tests/test_auto_tune.py`, both written before B3. No parameter, rule or threshold was changed from what that motor showed. Recomputing the three B3 primary comparisons without motor 5001 (post hoc) gives +67.9 pp [+61.4, +73.7], +81.5 pp [+75.4, +86.9] and -16.8 pp [-23.2, -11.1], against the reported +68.0, +81.7 and -16.7 pp. The B3 conclusions are unchanged.
