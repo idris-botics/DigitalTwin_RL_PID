@@ -30,7 +30,7 @@ from controllers.feedforward import friction_compensation_volts  # noqa: E402
 from models.derive import to_config  # noqa: E402
 from models.motors import load_base_config  # noqa: E402
 from tuning import benchmark, cad_load, optimize, stress, universal, zoo  # noqa: E402
-from tuning.loads import Load, LoadError, check_drivable, load_load  # noqa: E402
+from tuning.loads import Load, LoadError, check_drivable, load_load, voltage_limit  # noqa: E402
 from tuning.universal_eval import robust_share  # noqa: E402
 
 ASSUMED_ANSWERS = {"stall_current": "stall", "stall_torque": "theoretical"}
@@ -62,6 +62,8 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
         warnings.append("Kd = 0: the plant's own back-EMF damping is large enough at the chosen bandwidth that the law returns a proportional controller")
     if failing:
         warnings.append("the spec is NOT met on the nominal model for: " + "; ".join(failing))
+    if load.max_voltage_V is not None:
+        warnings.append(f"the load limits the command to {voltage_limit(cfg, load):g} V: your controller must clamp its output there")
     if load.max_current_A is not None and nominal["peak_i"] > load.max_current_A:
         warnings.append(f"peak current {nominal['peak_i']:.3g} A exceeds the load's limit of {load.max_current_A:g} A (the gain law does not use that limit)")
     if load.coulomb > 0.0:

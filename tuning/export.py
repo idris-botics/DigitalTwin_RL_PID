@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as _dt
 from typing import Optional
 
+from tuning.loads import voltage_limit
 from tuning.recommend import Recommendation
 
 
@@ -23,11 +24,19 @@ def _header(rec: Recommendation, comment: str, date: Optional[str]) -> str:
     return "\n".join(f"{comment} {x}" for x in lines)
 
 
+def _refuse_unsupported(rec: Recommendation) -> None:
+    """The exported code implements the plain PID only; refuse rather than export something else than what was simulated."""
+    used = [k for k in ("derivative_on_measurement", "bumpless_ki") if rec.cfg.get("controller", {}).get(k)]
+    if used:
+        raise ValueError(f"export does not implement {', '.join(used)}: turn it off and tune again")
+
+
 def to_python(rec: Recommendation, date: Optional[str] = None) -> str:
+    _refuse_unsupported(rec)
     kp, ki, kd = rec.gains
     dt = rec.cfg["simulation"]["control_loop_dt_s"]
     tau = rec.cfg.get("controller", {}).get("derivative_filter_tau_s", 0.01)
-    vmax = rec.cfg["supply"]["V_rated"]
+    vmax = voltage_limit(rec.cfg, rec.load)
     return f'''{_header(rec, "#", date)}
 KP, KI, KD = {kp!r}, {ki!r}, {kd!r}
 DT = {dt!r}            # control period [s]
@@ -71,10 +80,11 @@ class Controller:
 
 
 def to_c(rec: Recommendation, date: Optional[str] = None) -> str:
+    _refuse_unsupported(rec)
     kp, ki, kd = rec.gains
     dt = rec.cfg["simulation"]["control_loop_dt_s"]
     tau = rec.cfg.get("controller", {}).get("derivative_filter_tau_s", 0.01)
-    vmax = rec.cfg["supply"]["V_rated"]
+    vmax = voltage_limit(rec.cfg, rec.load)
     return f'''{_header(rec, "//", date)}
 // Portable C (C99). Uses double; on a microcontroller without an FPU use float, or scale to fixed point:
 // error in encoder counts * (2*pi/COUNTS_PER_REV) -> radians; keep Ki*dt and Kd/dt as precomputed Q16.16 constants and
@@ -114,16 +124,18 @@ static inline double pid_step(pid_state_t *s, double error) {{
 
 
 def to_arduino(rec: Recommendation, date: Optional[str] = None) -> str:
+    _refuse_unsupported(rec)
     cpr = rec.cfg["encoder"]["output_cpr"]
-    vmax = rec.cfg["supply"]["V_rated"]
+    supply = rec.cfg["supply"]["V_rated"]
     return f'''{_header(rec, "//", date)}
 // Arduino-style sketch skeleton. The encoder, driver pins and PWM mapping are placeholders you must adapt:
 // ENABLE THE MOTOR ONLY with a current limit, hard stops and an emergency stop in place (docs/validation_plan.md section 3).
 #include "dtrl_pid.h"   // the C header generated alongside this sketch
 
 const double COUNTS_PER_REV = {cpr};        // OUTPUT-shaft counts per revolution
-const double SUPPLY_V = {vmax!r};
+const double SUPPLY_V = {supply!r};        // PWM full scale; the voltage limit is V_MAX in dtrl_pid.h
 volatile long encoderCounts = 0;           // update from your quadrature interrupt
+bool enabled = false;                      // the motor stays OFF until a deliberate command of yours sets this
 pid_state_t pid;
 double targetDeg = 90.0;
 unsigned long nextTick;
@@ -137,7 +149,15 @@ void setup() {{
 void loop() {{
   if ((long)(micros() - nextTick) >= 0) {{
     nextTick += (unsigned long)(DT_S * 1e6);
+    noInterrupts();                                               // a 4-byte read is not atomic on 8-bit boards
     long counts = encoderCounts;                                  // read first, then compute
+    interrupts();
+    if (!enabled) {{
+      pid_reset(&pid);                                            // no stored integral or derivative when re-enabled
+      // writeMotor(0.0);
+      return;
+    }}
+    // angle 0 = wherever the shaft was at power-up (with gravity: start with the arm hanging)
     double angle = counts * 2.0 * 3.14159265358979 / COUNTS_PER_REV;
     double error = targetDeg * 3.14159265358979 / 180.0 - angle;
     double v = pid_step(&pid, error);

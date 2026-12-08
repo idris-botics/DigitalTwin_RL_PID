@@ -23,7 +23,7 @@ from models.motor_profile import load_profile
 from models.motors import get_cfg
 from tuning import analytic, optimize
 from tuning.linear import LinearPlant, noise_voltage_rms
-from tuning.loads import Load, check_drivable, load_load
+from tuning.loads import Load, check_drivable, load_load, voltage_limit
 from tuning.tiers import Tier
 
 Gains = Tuple[float, float, float]
@@ -276,6 +276,6 @@ def verify_in_twin(rec: Recommendation, payload_kg: Optional[float] = None, targ
     tgt = max(load.targets_deg) if target_deg is None else target_deg
     joint = Joint(JointParams(payload_mass_kg=m, arm_length_m=load.arm_length_m, arm_mass_kg=load.arm_mass_kg, gravity_on=load.gravity,
                               B_joint=load.viscous, tau_coulomb=load.coulomb))
-    tw = build_twin_from_config(rec.cfg, *rec.gains, joint=joint)
+    tw = build_twin_from_config(rec.cfg, *rec.gains, joint=joint, v_pct=100.0 * voltage_limit(rec.cfg, load) / rec.cfg["supply"]["V_rated"])
     log = tw.run(math.radians(tgt), int(round(rec.cfg["simulation"]["run_duration_s"] / tw.dt)))
     return all_metrics(log["t"], np.degrees(log["theta_out"]), tgt, log["V_applied"], log["i_motor"], error_deg=np.degrees(log["error"]))
