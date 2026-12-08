@@ -1,0 +1,93 @@
+{
+  "algo": "ppo",
+  "seed": 27,
+  "pre_validation_prototype": true,
+  "hyperparameters": {
+    "policy": "MlpPolicy",
+    "net_arch": [
+      64,
+      64
+    ],
+    "learning_rate": 0.0001,
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "log_std_init": -1.0
+  },
+  "common": {
+    "seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "total_timesteps": 400000,
+    "eval_freq": 10000,
+    "n_eval_episodes": 30,
+    "save_checkpoints": true,
+    "env": {
+      "action_mode": "residual",
+      "n_stack": 1,
+      "change_prob": {
+        "payload": 0.3,
+        "target": 0.3
+      },
+      "rl_env_overrides": {
+        "plant_profile": "spanning",
+        "reward": {
+          "w_band": 0.0
+        },
+        "residual": {
+          "base": {
+            "Kp": 27.28,
+            "Ki": 0.0,
+            "Kd": 1.085
+          },
+          "span": 2.0,
+          "ki_add": 20.0
+        }
+      }
+    }
+  },
+  "total_timesteps": 400000,
+  "runtime_s": 1100.2,
+  "commit": "bf0a87cc65e8c7038d836dd21464c1d4ed12e8f4",
+  "config_sha256": "1e0efd079098d0137c18a66346280fafa0ce78fec7f434028e38dc795d16d7c4",
+  "software": {
+    "python": "3.12.10",
+    "numpy": "2.4.2",
+    "torch": "2.14.1+cpu",
+    "stable_baselines3": "2.9.0",
+    "platform": "Windows AMD64"
+  },
+  "policy_files_sha256": {
+    "best_model.zip": "773b5f533e04fff0508954d3d1bfb9cd49b27d6d47ab96bc0e5bebcdd2a7720f",
+    "final_model.zip": "1eefe266c515cd8b69b5d884d7bd439abf48ab9cbfe450d160b4129ca8568e08",
+    "selected_model.zip": "a28bd17323094c4608116164776d428f4652679c59cc1d7f22fdee373afe8e52"
+  },
+  "selected_checkpoint": {
+    "step": 400000,
+    "sha256": "a28bd17323094c4608116164776d428f4652679c59cc1d7f22fdee373afe8e52",
+    "val_mean": -9.453960498341393
+  }
+}
