@@ -234,3 +234,26 @@ The header of `results/v5_sensitivity/summary.md` says "post hoc": fixed wording
 **Primary:** never-integral minus always-integral for declared friction, share meeting the spec pooled over friction 2/10/20 %: **+15.7 points [+11.8, +19.8]**, sign-flip p 5e-5 (100 motors, 900 case-levels). The interval is above zero, so by the rule fixed beforehand **the friction branch is removed**: `universal_gains` adds integral action for gravity loads only. No earlier result changes (no zoo load declared friction; B3 and B4 request the old branch explicitly).
 
 **Descriptive, never-integral / always / rejected candidate:** 0 %: 94 / 94 / 94; 2 %: 93 / 66 / 84; 5 %: 84 / 65 / 72; 10 %: 66 / 54 / 59; 20 %: 55 / 47 / 47. **Weak point that remains:** without any friction compensation the share meeting the spec falls from 94 % to 55 % as friction grows to 20 % of stall torque; integral action of the size the law uses does not fix this. A friction compensation term (feedforward) would be the next candidate and is not implemented or tested here. Smooth friction without stiction, simulation only.
+
+## Pre-specification of experiment B5: opt-in friction compensation (written and committed before zoo motors 7000-7099 were run)
+
+- **Background:** after B4 the share of cases meeting the spec still falls with friction (94 % to 55 % at 20 % of stall torque) because the joint stops short of the target.
+- **Candidate:** `controllers.feedforward.FrictionCompensation`: `V * clip(error / accuracy_limit, -1, 1)` added to the PID output, with V = HALF the voltage equivalent of the declared Coulomb friction. Gains unchanged. Off unless friction is declared.
+- **Development (training motors 1000-1023; smooth friction):** full-strength compensation raised the share meeting the spec at 20 % friction from 49 % to 99 % with friction alone, but with delay, noise and backlash an OVER-declared friction was harmful (true 0 %, declared 20 %: 97 % to 19 %). Compensating half the declared value kept 97-99 % for 2x over-declaration; declaring 5 % when there is none cost 97 % to 88 %. The fraction one half and the linear zone equal to the accuracy limit were chosen on these data (widths of 0.5, 1 and 2 times the limit behaved alike at the first check); nothing is tuned after this point.
+- **Test:** zoo seeds 7000-7099 (never used), free-inertia loads, true friction 5/10/20 % x declared/true 0.5/1/2, plus a guard case (no friction, 5 % declared); full twin with 1 degree backlash, 2 samples delay, 1 count rms noise; universal gains from the datasheet plant. Code: `tuning/friction_comp.py`, `tests/test_friction_comp.py`.
+- **Primary (one test):** compensated minus uncompensated share meeting the spec, pooled over the nine friction/estimate cases, motors as the unit, bootstrap 95 % interval, sign-flip p.
+- **Decision rule:** if the interval is above zero the compensation is offered by `auto_tune` (as a number with its conditions) when a load declares friction; it stays opt-in and the guard result is stated next to it. Otherwise nothing changes.
+- **Caveats, before results:** smooth friction model without true stiction or Stribeck effect, which makes compensation easier than on hardware; assumed non-ideality sizes; gravity loads not tested; simulation only.
+- **Run once.**
+
+### Result of B5 (zoo seeds 7000-7099, run once at commit d0e7d65; `results/friction_comp_b5/`)
+
+**Primary:** compensated minus uncompensated share meeting the spec over true friction 5/10/20 % x declared/true 0.5/1/2: **+14.2 points [+10.6, +18.1]**, sign-flip p 5e-5 (100 motors, 2700 case-level pairs). The interval is above zero: by the rule the compensation is offered by `auto_tune` for free-inertia loads that declare friction, opt-in.
+
+**Per case (descriptive, none -> compensated):** 5 % friction 86 % -> 92-94 %; 10 % 76 % -> 83 % (half-declared) / 92 % / 95 % (double-declared); 20 % 62 % -> 74 % / 83 % / 95 %. Because only half the declared value is applied, over-declaring by 2x did no harm in these cases and gave the largest gain; under-declaring gives less. **Costs:** guard case (no friction, 5 % declared) 93 % -> 90 %; command activity rises in every case (90th-percentile mean voltage step 0.050 to 0.055-0.10 of V_max).
+
+**Reading:** inside this simulation a simple, parameter-light term recovers much of what friction takes away. The smooth friction model has no true stiction or Stribeck effect, so the gain on hardware is likely smaller and a limit cycle is possible; gravity loads were not tested; the exported controller does not include the term.
+
+## Correction to the B3 pre-specification: motor 5001 had been used before (2026-12-08)
+
+The B3 pre-specification calls zoo motors 5000-5099 "never used". That is wrong for one of them: motor 5001 supplied the synthetic datasheet of the `auto_tune` demo (`results/auto_tune_demo/`) and of `tests/test_auto_tune.py`, both written before B3. No parameter, rule or threshold was changed from what that motor showed. Recomputing the three B3 primary comparisons without motor 5001 (post hoc) gives +67.9 pp [+61.4, +73.7], +81.5 pp [+75.4, +86.9] and -16.8 pp [-23.2, -11.1], against the reported +68.0, +81.7 and -16.7 pp. The B3 conclusions are unchanged.

@@ -22,12 +22,23 @@ def test_bare_shaft_gives_gains_that_match_the_universal_law_and_a_complete_repo
         assert needle in md
 
 
-def test_declared_friction_is_flagged_and_does_not_add_integral_action():
+def test_declared_friction_offers_optional_compensation_without_changing_the_gains():
     from tuning.loads import load_load
     import dataclasses
 
+    plain = auto_tune.tune(datasheet(), load_load("bare_shaft"), motor_id="demo")
     r = auto_tune.tune(datasheet(), dataclasses.replace(load_load("bare_shaft"), coulomb=0.01), motor_id="demo")
-    assert r["gains"]["Ki"] == 0.0 and any("B3/B4" in w for w in r["warnings"])
+    assert r["gains"] == plain["gains"] and r["gains"]["Ki"] == 0.0
+    assert r["friction_compensation"]["volts"] > 0.0 and plain["friction_compensation"] is None
+    assert "Optional friction compensation" in auto_tune.render(r) and "Optional friction compensation" not in auto_tune.render(plain)
+
+
+def test_compensation_is_not_offered_for_a_gravity_load_with_friction():
+    from tuning.loads import load_load
+    import dataclasses
+
+    r = auto_tune.tune(datasheet(), dataclasses.replace(load_load("arm_1kg_10cm"), coulomb=0.01), motor_id="demo")
+    assert r["friction_compensation"] is None and any("not offered" in w for w in r["warnings"])
 
 
 def test_gravity_load_gets_integral_action():

@@ -19,4 +19,4 @@
 
 ## Before using on hardware
 
-Not validated on hardware. Check sign conventions, limits and the voltage cap; start with the motor free and low voltage; re-tune after a bench test (a short pulse test identifying the motor's two plant coefficients is available in simulation as `tuning.identify`, it did not change the gains in the B2 zoo study because the law is insensitive to a datasheet plant within about a factor of two, but a real motor with friction can be further off).
+Not validated on hardware. Check sign conventions, limits and the voltage cap; start with the motor free and low voltage; re-tune after a bench test (a short pulse test identifying the motor's two plant coefficients is available in simulation as `tuning.identify`, in the B2 zoo study, with idealised tests, tuning from the identified plant instead of the datasheet plant made no practical difference to the median cost (spec met in 97 % of cases against 96 %; 100 % against 94 % with no added load inertia). A real motor with friction can be further from its datasheet.)
