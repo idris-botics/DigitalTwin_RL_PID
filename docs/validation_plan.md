@@ -34,6 +34,11 @@ Complete and initial before **every** session (`hardware/safety/checklist.md` is
 
 Common: sample at the control rate (1 kHz) or faster; log in the bench schema of section 6; randomise condition order within a session; record ambient and motor temperature, supply voltage and session id; repeat each measurement at least 10 times (5 for the long ones) and use the spread as the uncertainty. "Twin expects" values are method_c unless stated and are *predictions to be tested*, not targets.
 
+### T0 Where is the encoder? (two minutes, do this first)
+- **Why:** the project assumes the encoder is on the gearbox OUTPUT shaft. The datasheet's "base motor CPR 13 x 4 = 52" (9360 = 52 x 180) points to the MOTOR shaft. Without gear play the two are equivalent; with play they are not: a motor-shaft encoder cannot see the play, the joint stops up to half the play away from the target, and no gain removes that (`results/backlash_check/`).
+- **Procedure:** motor unpowered, encoder powered and counting. Rock the output shaft gently inside its free play, without forcing the gearbox, and watch the counts.
+- **Reading:** counts follow the rocking (1 degree = 26 counts) -> output-side encoder, as assumed. Counts stay still while the shaft moves -> motor-side encoder: tell the project before running T9 or comparing T11.
+
 ### T1 Instrument and rig check (before any parameter test)
 - **Purpose:** know the measurement uncertainty so later differences are not over-read.
 - **Procedure:** (a) rotate the output shaft exactly one turn by hand from a marked position, 10 times, read counts: expect **9360 +- 1**. (b) Scope the control-loop timing pin: record `loop_dt_us` over 10 min; allow jitter below 100 us. (c) Current sensor: zero offset with the motor unpowered; gain against a reference meter with a resistor load (say 2 ohm at 4 V). (d) Voltage sense against a meter at 3 voltages. (e) Repeat one identical open-loop command 30 times and note the spread.
@@ -85,7 +90,7 @@ Common: sample at the control rate (1 kHz) or faster; log in the bench schema of
 
 ### T9 Backlash and encoder dead zone
 - **Procedure:** command a slow reversing ramp (+-2 deg), find the output angle at which the motor-side motion reverses the output; or use a dial indicator on the arm with the motor shaft held.
-- **Twin expects:** none (ideal gearbox). Report the measured dead zone in degrees.
+- **Twin expects:** none (ideal gearbox). Report the measured dead zone in degrees. If T0 found a motor-side encoder, only the dial indicator (or another output-side measurement) can see it.
 
 ### T10 Open-loop twin comparison
 - **Procedure:** apply held-out PRBS voltage sequences (not used for fitting, amplitude +-6 V, hold 40 ms, 5 s long) and record angle and current.
