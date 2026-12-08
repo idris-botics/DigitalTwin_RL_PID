@@ -47,7 +47,8 @@ class Backlash:
     """Kinematic play between the gear train and the joint: the joint stays put until a gear face reaches it.
 
     LIMITATIONS: inertia stays coupled inside the gap, there is no impact, and a gravity-loaded joint is not pressed to one face.
-    It reproduces the dead zone an output-side encoder sees (hysteresis, limit cycles with integral action), not tooth dynamics."""
+    It reproduces the dead zone an output-side encoder sees (hysteresis), not tooth dynamics. It UNDERSTATES hunting: the joint stops dead inside the gap
+    instead of coasting; compare with tuning/backlash_check.py (two masses with a gap) before trusting a statement about limit cycles."""
 
     def __init__(self, width_rad: float):
         self.half = 0.5 * float(width_rad)
