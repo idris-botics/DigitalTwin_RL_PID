@@ -75,6 +75,21 @@ def contexts(load: Load, payloads: Optional[Sequence[float]] = None) -> List[Tup
     return [(m, t) for m in ps for t in load.targets_deg]
 
 
+def point_mass_equivalent(load: Load, payload_kg: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """(mass, length) of the point mass the batch simulator needs for a payload plus a uniform arm of ``load.arm_mass_kg``.
+
+    The batch simulator only knows m L^2 (inertia) and m L (gravity moment). Payload plus rod has J = (m_p + m_a / 3) L^2 and, under gravity,
+    M = (m_p + m_a / 2) L, so the point mass with the same two numbers is exact. Without an arm mass the inputs are returned unchanged."""
+    L, ma = load.arm_length_m, load.arm_mass_kg
+    length = np.full(len(payload_kg), L)
+    if ma <= 0.0 or L <= 0.0:
+        return payload_kg, length
+    if not load.gravity:
+        return payload_kg + ma / 3.0, length
+    j_per_l2, m_per_l = payload_kg + ma / 3.0, payload_kg + ma / 2.0
+    return m_per_l ** 2 / j_per_l2, L * j_per_l2 / m_per_l
+
+
 def simulate(cfg: dict, load: Load, gains: np.ndarray, ctxs: List[Tuple[float, float]], plants: Dict[str, np.ndarray]):
     """Simulate every (gain row x context x plant). Returns arrays and the index layout (M, C, S)."""
     gains = np.atleast_2d(gains)
@@ -86,7 +101,9 @@ def simulate(cfg: dict, load: Load, gains: np.ndarray, ctxs: List[Tuple[float, f
     sel = lambda a: np.tile(a, M * C)
     pl = {k: sel(v) for k, v in plants.items()}
     vpct = np.full(B, 100.0 if load.max_voltage_V is None else 100.0 * load.max_voltage_V / cfg["supply"]["V_rated"])
-    length = np.full(B, load.arm_length_m)
+    mass, length = point_mass_equivalent(load, mass)
+    if load.viscous > 0.0:                                            # output-side viscous friction seen at the motor shaft
+        pl["Bm"] = pl["Bm"] + load.viscous / (cfg["gearbox"]["ratio"] ** 2 * pl["eta"])
     grav = np.full(B, 1.0 if load.gravity else 0.0)
     with np.errstate(all="ignore"):                                   # absurd candidate gains may overflow: scored as very bad below
         th, V, I = T.simulate_batch(kp, ki, kd, mass, length, grav, vpct, ref, cfg=batch_cfg(cfg, pl), noise=0.0, return_current=True)

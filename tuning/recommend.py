@@ -23,7 +23,7 @@ from models.motor_profile import load_profile
 from models.motors import get_cfg
 from tuning import analytic, optimize
 from tuning.linear import LinearPlant, noise_voltage_rms
-from tuning.loads import Load, check_drivable, load_load
+from tuning.loads import Load, check_drivable, load_load, voltage_limit
 from tuning.tiers import Tier
 
 Gains = Tuple[float, float, float]
@@ -255,6 +255,9 @@ def recommend(motor_id: str, load_id: str, *, tier: Tier = Tier.ESTIMATE, seed: 
     if rated is not None and predictions["peak current [A]"]["p95"] > 1.2 * rated:
         warnings.append(f"predicted peak current reaches {predictions['peak current [A]']['p95']:.1f} A in some plausible plants, above the {rated:g} A rating: "
                         "set a driver current limit (config driver.current_limit_A) and re-run")
+    if load.coulomb > 0.0:
+        warnings.append("the load declares Coulomb friction: the twin's smooth friction model cannot hold a joint at rest, so the predictions understate the final error "
+                        "(see tuning/stiction.py and experiment B6)")
     next_key = model.least_certain()[0]
     settings = dict(seed=seed, n_train_plants=n_train_plants, n_test_plants=n_test_plants, popsize=popsize, maxiter=maxiter, restarts=restarts,
                     min_pm_deg=min_pm, min_gm_db=min_gm, cost_weights=optimize.COST_WEIGHTS, risk=f"mean + {optimize.RISK_WEIGHT} x mean of worst {optimize.RISK_FRACTION:.0%}")
@@ -273,6 +276,6 @@ def verify_in_twin(rec: Recommendation, payload_kg: Optional[float] = None, targ
     tgt = max(load.targets_deg) if target_deg is None else target_deg
     joint = Joint(JointParams(payload_mass_kg=m, arm_length_m=load.arm_length_m, arm_mass_kg=load.arm_mass_kg, gravity_on=load.gravity,
                               B_joint=load.viscous, tau_coulomb=load.coulomb))
-    tw = build_twin_from_config(rec.cfg, *rec.gains, joint=joint)
+    tw = build_twin_from_config(rec.cfg, *rec.gains, joint=joint, v_pct=100.0 * voltage_limit(rec.cfg, load) / rec.cfg["supply"]["V_rated"])
     log = tw.run(math.radians(tgt), int(round(rec.cfg["simulation"]["run_duration_s"] / tw.dt)))
     return all_metrics(log["t"], np.degrees(log["theta_out"]), tgt, log["V_applied"], log["i_motor"], error_deg=np.degrees(log["error"]))

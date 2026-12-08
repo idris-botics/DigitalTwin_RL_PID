@@ -54,3 +54,25 @@ class FeedforwardModel:
         J = self.Jm + self.J_load / self.N ** 2
         i = (J * a_m + self.Bm * w_m + tau / (self.N * self.eta)) / self.Kt
         return self.R * i + self.Ke * w_m
+
+
+FRICTION_FRACTION = 0.5          # compensate only half the declared friction: full strength loses too much when the friction is not there (rule fixed before B6)
+
+
+def friction_compensation_volts(tau_coulomb_Nm: float, torque_per_volt_Nm: float, fraction: float = FRICTION_FRACTION) -> float:
+    """Compensation voltage: ``fraction`` of the voltage whose output torque equals the declared Coulomb friction (``torque_per_volt`` = eta N Kt / R)."""
+    return fraction * max(tau_coulomb_Nm, 0.0) / max(torque_per_volt_Nm, 1e-12)
+
+
+class FrictionCompensation:
+    """Error-driven Coulomb-friction compensation, usable as the twin's ``feedforward``: ``V * clip((ref - measured) / width, -1, 1)``.
+
+    ``width_rad`` is the linear zone (the task's accuracy limit): inside it the term fades to zero, so it does not switch like a relay at the target."""
+
+    def __init__(self, volts: float, width_rad: float):
+        if width_rad <= 0.0:
+            raise ValueError("width_rad must be positive")
+        self.volts, self.width_rad = float(volts), float(width_rad)
+
+    def __call__(self, theta_meas: float, theta_ref: float, omega_ref: float = 0.0, alpha_ref: float = 0.0) -> float:
+        return self.volts * max(-1.0, min(1.0, (theta_ref - theta_meas) / self.width_rad))
