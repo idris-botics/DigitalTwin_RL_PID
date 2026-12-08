@@ -47,8 +47,10 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
     margins = plant.margins(*gains)
     ctxs = optimize.contexts(load)
     ev = optimize.evaluate(cfg, load, np.array([gains]), ctxs, optimize.plant_arrays(cfg, None, 1))
-    nominal = {k: float(v[0, 0]) for k, v in ev["metrics"].items()}
-    meets = benchmark.meets_spec(nominal, load) and bool(margins["stable"])
+    per_case = [{k: float(v[0, i]) for k, v in ev["metrics"].items()} for i in range(len(ctxs))]
+    nominal = {k: max(m[k] for m in per_case) for k in per_case[0]}      # worst value of each metric over every payload extreme x target
+    failing = [f"{mass:g} kg to {target:g} deg" for (mass, target), m in zip(ctxs, per_case) if not benchmark.meets_spec(m, load)]
+    meets = not failing and bool(margins["stable"])
     rob = robust_share(cfg, load, gains)
     stall_a = cfg["supply"]["V_rated"] / cfg["base_motor"]["derived"][cfg["simulation"]["active_electrical_scenario"]]["R_ohm"]
     warnings = []
@@ -56,6 +58,12 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
         warnings.append(f"the step drives the current to {nominal['peak_i']:.3g} A, about the stall current ({stall_a:.3g} A): the driver or supply must tolerate it, or add a current limit or a ramped reference")
     if gains[2] == 0.0:
         warnings.append("Kd = 0: the plant's own back-EMF damping is large enough at the chosen bandwidth that the law returns a proportional controller")
+    if failing:
+        warnings.append("the spec is NOT met on the nominal model for: " + "; ".join(failing))
+    if load.max_current_A is not None and nominal["peak_i"] > load.max_current_A:
+        warnings.append(f"peak current {nominal['peak_i']:.3g} A exceeds the load's limit of {load.max_current_A:g} A (the gain law does not use that limit)")
+    if load.coulomb > 0.0:
+        warnings.append("the predicted metrics and the perturbed-plant share below do NOT include the declared Coulomb friction")
     compensation = None
     if load.coulomb > 0.0 and not load.gravity:
         volts = friction_compensation_volts(load.coulomb, stress.stall_torque_out(cfg) / cfg["supply"]["V_rated"])
@@ -68,7 +76,7 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
         warnings.append("gravity load but Ki = 0: expect a steady-state error")
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]
     return dict(motor=motor_id, load=load.id, gains=dict(Kp=gains[0], Ki=gains[1], Kd=gains[2]), margins={k: (float(v) if not isinstance(v, bool) else v) for k, v in margins.items()},
-                nominal=nominal, nominal_meets_spec=bool(meets), robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
+                nominal=nominal, nominal_meets_spec=bool(meets), cases_checked=len(ctxs), failing_cases=failing, robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
                 parameter_intervals=wide, assumed_answers=ASSUMED_ANSWERS, universal_params=params.__dict__, load_note=load_note,
                 spec=dict(max_overshoot_pct=load.max_overshoot_pct, max_settling_s=load.max_settling_s, accuracy_deg=load.accuracy_deg),
                 fit_provenance={k: prov.get(k) for k in ("train_seeds", "date")})
@@ -79,8 +87,8 @@ def render(r: dict) -> str:
     L = [f"# Universal tuning report: {r['motor']} / {r['load']} (simulation only, PRE-VALIDATION)", "",
          f"**Gains (parallel PID):** Kp = {g['Kp']:.6g}, Ki = {g['Ki']:.6g}, Kd = {g['Kd']:.6g}", "",
          f"- Linear loop: stable = {m['stable']}, phase margin {m['phase_margin_deg']:.1f} deg, gain margin {m['gain_margin_db']:.1f} dB, crossover {m['crossover_rad_s']:.1f} rad/s.",
-         f"- Predicted on the datasheet-derived twin for a step: overshoot {n['overshoot']:.2f} % (limit {s['max_overshoot_pct']:g}), settling {n['settle']:.3f} s (limit {s['max_settling_s']:g}), "
-         f"final error {n['sse']:.3f} deg (limit {s['accuracy_deg']:g}), peak current {n['peak_i']:.2f} A. Spec met on the nominal model: **{r['nominal_meets_spec']}**.",
+         f"- Predicted on the datasheet-derived twin for a step, worst value over {r['cases_checked']} case(s) (payload extremes x targets): overshoot {n['overshoot']:.2f} % (limit {s['max_overshoot_pct']:g}), settling {n['settle']:.3f} s (limit {s['max_settling_s']:g}), "
+         f"final error {n['sse']:.3f} deg (limit {s['accuracy_deg']:g}), peak current {n['peak_i']:.2f} A. Spec met on the nominal model in every case: **{r['nominal_meets_spec']}**.",
          f"- Share of 4 perturbed plants (rotor inertia x 0.67 / 1.5 with motor constant x 0.8 / 1.25) in which the spec still holds: **{r['robust_share'] * 100:.0f} %**.", "",
          "## What this rests on", "",
          f"- Load: {r['load_note'] or 'from the load file'}.",
@@ -113,6 +121,7 @@ def main(argv=None) -> int:
     ap.add_argument("--units", choices=sorted(cad_load.UNIT_SCALE))
     ap.add_argument("--axis", type=float, nargs=3)
     ap.add_argument("--pivot", type=float, nargs=3, default=[0.0, 0.0, 0.0])
+    ap.add_argument("--down", type=float, nargs=3, help="direction of gravity in mesh coordinates (default: the joint axis is assumed horizontal)")
     ap.add_argument("--material", choices=sorted(cad_load.DENSITY))
     ap.add_argument("--mass-kg", type=float)
     ap.add_argument("--max-settling-s", type=float, default=1.0)
@@ -121,18 +130,21 @@ def main(argv=None) -> int:
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     text = pathlib.Path(a.datasheet).read_text(encoding="utf-8")
+    mesh_warnings = []
     try:
         if a.load:
             load, note = load_load(a.load), f"loads file {a.load}"
         elif a.mesh:
             if not (a.units and a.axis and (a.material or a.mass_kg)):
                 raise SystemExit("--mesh needs --units, --axis and --material or --mass-kg")
-            c = cad_load.from_mesh(cad_load.read_mesh(a.mesh), units=a.units, axis=a.axis, pivot=a.pivot, material=a.material, mass_kg=a.mass_kg)
+            c = cad_load.from_mesh(cad_load.read_mesh(a.mesh), units=a.units, axis=a.axis, pivot=a.pivot, material=a.material, mass_kg=a.mass_kg, down=a.down)
+            mesh_warnings = [n for n in c.notes if n.startswith("LIKELY")]
             load = c.to_load(load_id=pathlib.Path(a.mesh).stem, targets_deg=(a.target_deg,), max_settling_s=a.max_settling_s)
             note = f"CAD mesh {a.mesh}: " + "; ".join(c.notes + [c.density_source]) + f" (equivalent point mass {c.equivalent_mass_kg:.4g} kg at {c.equivalent_length_m:.4g} m)"
         else:
             raise SystemExit("give --load or --mesh")
         r = tune(text, load, motor_id=pathlib.Path(a.datasheet).stem, load_note=note)
+        r["warnings"] = mesh_warnings + r["warnings"]
     except (LoadError, cad_load.CadLoadError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
