@@ -88,11 +88,13 @@ def friction_error_rad(kp: float, torque_per_volt_Nm: float, tau_coulomb_Nm: flo
 
 
 def universal_gains_v2(plant: LinearPlant, spec: Load, params: UniversalParams, torque_per_volt_Nm: float) -> Gains:
-    """REJECTED candidate, kept only so that B4 can be reproduced: a conditional friction branch (worse than no friction branch on training motors).
+    """The law as used when friction is declared (adopted by experiment B7): integral action only if the friction would otherwise leave too large an error.
 
-    Gravity loads: as before (integral action on). Free-inertia loads: design WITHOUT integral action, then switch it on only if the declared Coulomb friction
-    would leave an error above the accuracy limit (``friction_error_rad`` > ``spec.accuracy_deg``). No new fitted number. ``torque_per_volt_Nm`` is the
-    output stall torque divided by the supply voltage, eta N Kt / R."""
+    Gravity loads: as ``universal_gains`` (integral action on). Free-inertia loads: design WITHOUT integral action, then switch it on only if the declared Coulomb
+    friction would leave an error above the accuracy limit (``friction_error_rad`` > ``spec.accuracy_deg``). No fitted number. ``torque_per_volt_Nm`` is the output
+    stall torque divided by the supply voltage, eta N Kt / R. It was first rejected during B4 on a friction model that B6 showed to be wrong. B7: with friction
+    present it is about as good as always adding integral action on average, better when the friction is absent, and WORSE when the friction is under-declared,
+    so declare the upper estimate."""
     if spec.gravity:
         return universal_gains(plant, spec, params)
     free = dataclasses.replace(spec, coulomb=0.0)

@@ -293,3 +293,18 @@ Pooled shares: none 38 %, integral 57 %, comp_half 66 %, comp_full 80 %. Frictio
 **Post hoc:** comp_half minus integral +8.6 pp [+3.0, +14.1]. Not pre-specified, and no rule follows from it.
 
 **What this does not settle:** the stick-slip model is itself idealised (no velocity or position dependence, assumed breakaway ratio); compensation on gravity loads and in combination with integral action is untested; integral action leaves 9-24 % of cases still moving at the end of the run.
+
+## Pre-specification of B7: conditional integral action for declared friction (recorded BEFORE zoo motors 9000-9099 were run, 2026-12-08)
+
+- **Question:** B6 restored integral action for ANY declared friction, which costs 29 points when the friction is not there. Should it be switched on only when the PD loop's predicted error `tau_c / (Kp x torque per volt)` exceeds the accuracy limit?
+- **Candidate:** `universal.universal_gains_v2`, written for B4 and unchanged; no fitted or chosen number. It was rejected then on the friction model that B6 showed to be wrong. Under stick-slip friction it has only been run in a one-motor code test (training motor 1000).
+- **Test motors:** zoo seeds 9000-9099, not used before. Run once. Free-inertia loads, stick-slip (breakaway 1.5), backlash, delay, noise.
+- **Cases:** sliding friction 2, 5, 10, 20 % x declared/true 0.5, 1, 2; and 2, 5, 10, 20 % declared with no friction.
+- **Primary (Holm over 2):** conditional minus always, share meeting the spec, (1) friction present, (2) friction declared but absent; motors are the unit.
+- **Rule fixed now:** adopt the conditional branch only if the 95 % interval of (1) lies above -5 points AND that of (2) lies above 0. Otherwise the law stays as B6 left it.
+
+## Outcome of B7 (run once on zoo motors 9000-9099, 2026-12-08)
+
+Conditional minus always, share meeting the spec: friction present -0.2 pp [-1.9, +1.6]; friction declared but absent +3.5 pp [+2.1, +5.1] (Holm p 0.0001). **Rule applied as fixed:** the conditional branch is adopted (`tuning.auto_tune` now uses `universal_gains_v2`).
+
+The pooled figures hide a trade-off (descriptive): under-declared by half, the conditional rule does worse than always (10 % friction 54 % against 65 %, 20 % friction 41 % against 56 %), because the predicted error then stays below the limit more often than it should; at 2 % friction and in the absent cases with a small declaration it does better (for example 85 % against 74 %, and 83 % against 71 %). The tool therefore tells the user to declare the upper estimate. Doing nothing at all (`none`) is still best when there is no friction (92 %).
