@@ -351,3 +351,13 @@ Checked because the friction error (B6) showed that a model feature had never be
 - **Primary (Holm over 3), share meeting the spec, motors as the unit:** (1) knock - none, friction present; (2) knock - v2_true (the adopted law told the true friction, i.e. a user who had measured it), friction present; (3) knock - none, no friction.
 - **Guard:** rise in the share still moving at the end (swing above the accuracy limit) with no friction. Development data suggested about 10 points.
 - **Rule fixed now:** recommend the knocker for UNKNOWN friction only if (1) has its lower bound above 0, (3) above -5 points, and the hunting rise is at most 15 points (point estimate). Whether it beats exactly-known friction (2) is reported but decides nothing. Not a claim about hardware: the pulse needs a real driver, encoder resolution and motor to be checked.
+
+## Outcome of B8 (run once on zoo motors 10000-10099, 2026-12-09)
+
+Share meeting the spec, motors as the unit: knock - none, friction present **+37.3 pp [+32.9, +41.7]**; knock - v2_true (the adopted law told the true friction) **+20.8 pp [+15.5, +26.4]**; knock - none with no friction +0.3 pp [0.0, +1.0] (Holm p 0.00015, 0.00015, 1). Guard: share still moving at the end with no friction rises by **+9.3 pp [+5.0, +14.3]** (limit 15, point estimate; 14 % against 5 %). **Rule applied as fixed:** the knocker is recommended for unknown friction; `auto_tune` offers it (free-inertia loads only, opt-in, not in the exported controller).
+
+Descriptive, by true friction (knock / PD alone / integral law told the true friction): 2 % 94/82/83 %, 5 % 90/64/72 %, 10 % 83/36/56 %, 20 % 79/14/51 %.
+
+**Post hoc (training motors 1000-1011, 24 cases, not pre-specified):** with a two-mass model of 1 deg of gear play (`tuning/backlash_check.py`) and 10 % stick-slip friction, the knocker meets the spec in 92 % against 8 % for PD alone; with no friction the knocker rattles as much as PD (71 % still moving, both). So the gear-play model used in B8 (kinematic) did not hide a failure of the knocker in this small check.
+
+**What this does not settle:** a real driver (minimum pulse, dead time, current limit), encoder resolution and noise, velocity-dependent friction, other breakaway ratios, gravity loads (not offered), and a motor-side encoder. Pulses of up to 40 % of the voltage limit are a mechanical-shock risk on real gears: choose the cap with the person running the rig. The comparison with declared-friction remedies is for a user who has NOT measured friction; none of this is evidence about real hardware.
