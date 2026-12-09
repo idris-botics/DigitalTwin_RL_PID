@@ -88,13 +88,12 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
                                 law="V * clip((reference - measured) / width, -1, 1), added to the output of the PD gains")
     if load.gravity and gains[1] == 0.0:
         warnings.append("gravity load but Ki = 0: expect a steady-state error")
-    knocker = None
-    if not load.gravity:
-        pd = universal.universal_gains(plant, load, params, integral_on_friction=False)
-        vlim, acc = voltage_limit(cfg, load), math.radians(load.accuracy_deg)
-        k = Knocker.standard(1.0, acc, vlim)
-        knocker = dict(pd_gains=dict(Kp=pd[0], Ki=pd[1], Kd=pd[2]), band_deg=math.degrees(k.band), move_tol_deg=math.degrees(k.tol), start_volts=k.v0, max_volts=k.vmax,
-                       wait_s=0.075, pulse_s=0.01, growth=k.growth)
+    pd = universal.universal_gains(plant, load, params, integral_on_friction=False)
+    base = gains if load.gravity else pd                       # gravity loads keep the law's integral action (B10); free-inertia loads use PD (B8)
+    vlim, acc = voltage_limit(cfg, load), math.radians(load.accuracy_deg)
+    k = Knocker.standard(1.0, acc, vlim)
+    knocker = dict(pd_gains=dict(Kp=base[0], Ki=base[1], Kd=base[2]), on_gravity_load=bool(load.gravity), band_deg=math.degrees(k.band), move_tol_deg=math.degrees(k.tol),
+                   start_volts=k.v0, max_volts=k.vmax, wait_s=0.075, pulse_s=0.01, growth=k.growth)
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]
     return dict(motor=motor_id, load=load.id, gains=dict(Kp=gains[0], Ki=gains[1], Kd=gains[2]), margins={k: (float(v) if not isinstance(v, bool) else v) for k, v in margins.items()},
                 nominal=nominal, nominal_meets_spec=bool(meets), cases_checked=len(ctxs), failing_cases=failing, robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, knocker=knocker, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
@@ -129,15 +128,21 @@ def render(r: dict) -> str:
     kn = r.get("knocker")
     if kn:
         p = kn["pd_gains"]
+        grav = kn["on_gravity_load"]
         L += ["", "## If the friction is unknown: impulsive knocker (opt-in, `controllers.knocker.Knocker.standard`)", "",
-              f"- Use Kp = {p['Kp']:.6g}, Ki = {p['Ki']:.6g}, Kd = {p['Kd']:.6g} (PD) and add a pulse of {kn['pulse_s'] * 1000:g} ms in the direction of the error whenever the measured angle has moved less than "
-              f"{kn['move_tol_deg']:.3g} deg in {kn['wait_s'] * 1000:g} ms while the error exceeds {kn['band_deg']:.3g} deg. The first pulse is {kn['start_volts']:.3g} V, doubled after each pulse that does not move the joint "
-              f"(halved when the joint crosses the target), capped at {kn['max_volts']:.3g} V; it needs no friction estimate.",
-              "- Simulation with stick-slip friction of 2-20 % of stall torque, backlash, delay and noise on 100 unseen synthetic motors (B8): spec met in 79-94 % of cases against 14-82 % with plain PD and "
-              "51-83 % with the integral-action law told the true friction. With no friction it was 93 %, as for PD, but 14 % of cases were still moving at the end against 5 %. "
-              "Robustness (B9, 50 unseen motors): the same advantage held with breakaway torque 1.0 and 3.0 times the sliding friction and with 3 counts of encoder noise, EXCEPT where the breakaway torque exceeds what the pulse cap can deliver "
-              "(about 40 % of stall torque; breakaway 3 x sliding friction of 20 % of stall torque): there it met the spec in 33 % of cases against 45 % for the integral-action law told the true friction and 19 % for plain PD. "
-              "If the joint's static friction could be that high, measure it first. Not tested: gravity loads (not offered), a real driver and encoder. It is not in the exported controller."]
+              f"- Use Kp = {p['Kp']:.6g}, Ki = {p['Ki']:.6g}, Kd = {p['Kd']:.6g} ({'the gains above, with their integral action' if grav else 'PD'}) and add a pulse of {kn['pulse_s'] * 1000:g} ms in the direction of the error "
+              f"whenever the measured angle has moved less than {kn['move_tol_deg']:.3g} deg in {kn['wait_s'] * 1000:g} ms while the error exceeds {kn['band_deg']:.3g} deg. The first pulse is {kn['start_volts']:.3g} V, "
+              f"doubled after each pulse that does not move the joint (halved when the joint crosses the target), capped at {kn['max_volts']:.3g} V; it needs no friction estimate."]
+        if grav:
+            L += ["- Gravity-loaded horizontal arm, simulation with stick-slip friction of 2-20 % of stall torque, backlash, delay and noise on 100 unseen synthetic motors (B10): spec met "
+                  "7 points more often than with the gains alone (3 to 18 points more on the lighter arm); with no friction 0.5 points less, but 10-12 % of cases still moving at the end against 3-5 %. "
+                  "Other arm lengths and target angles were not tested."]
+        else:
+            L += ["- Simulation with stick-slip friction of 2-20 % of stall torque, backlash, delay and noise on 100 unseen synthetic motors (B8): spec met in 79-94 % of cases against 14-82 % with plain PD and "
+                  "51-83 % with the integral-action law told the true friction. With no friction it was 93 %, as for PD, but 14 % of cases were still moving at the end against 5 %."]
+        L += ["- Robustness (B9, 50 unseen motors, free-inertia loads): the same advantage held with breakaway torque 1.0 and 3.0 times the sliding friction and with 3 counts of encoder noise, EXCEPT where the breakaway "
+              "torque exceeds what the pulse cap can deliver (about 40 % of stall torque; breakaway 3 x sliding friction of 20 % of stall torque): there it met the spec in 33 % of cases against 45 % for the "
+              "integral-action law told the true friction and 19 % for plain PD. If the joint's static friction could be that high, measure it first. Not tested: a real driver and encoder. It is not in the exported controller."]
     if r["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
     if r["conflicts"]:

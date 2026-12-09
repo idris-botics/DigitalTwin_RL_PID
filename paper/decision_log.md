@@ -384,3 +384,11 @@ The knocker's advantage over PD and over the adopted law holds in every conditio
 - **Primary (Holm over 2):** share meeting the spec, law_knock minus law, motors as the unit: (1) friction present, (2) no friction.
 - **Guard:** rise in the share still moving at the end with no friction.
 - **Rule fixed now:** offer the knocker on gravity loads (remove "not offered") only if (1) has its lower bound above 0, (2) above -5 points, and the hunting rise is at most 15 points (point estimate). Otherwise `auto_tune` keeps offering nothing on gravity loads and says what was found.
+
+## Outcome of B10 (run once on zoo motors 12000-12099, 2026-12-09)
+
+Law with knocker minus law, share meeting the spec, motors as the unit: friction present **+7.0 pp [+5.0, +9.1]**; no friction **-0.5 pp [-1.5, +0.0]** (Holm p 0.0001, 1). Guard: still moving at the end without friction **+7.0 pp [+3.0, +11.5]** (limit 15, point estimate). **Rule applied as fixed:** `auto_tune` offers the knocker on gravity loads too (on top of the law's gains with their integral action).
+
+Descriptive: the gain is small on the heavier arm (holding torque 1/2 of the deliverable torque: +0 to +7 points, 80 to 87 % at 10 % friction) and larger on the lighter one (1/4: +3 to +18 points, 73 to 91 % at 10 % friction). Without friction 10-12 % of cases are still moving at the end against 3-5 %, as on free-inertia loads.
+
+**Not covered:** other arm lengths and target angles (one horizontal arm at 90 degrees), the B9 exception (breakaway torque above the pulse cap) on a gravity load, velocity-dependent friction, hardware.
