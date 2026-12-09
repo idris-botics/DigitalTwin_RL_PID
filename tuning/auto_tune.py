@@ -135,7 +135,9 @@ def render(r: dict) -> str:
               f"(halved when the joint crosses the target), capped at {kn['max_volts']:.3g} V; it needs no friction estimate.",
               "- Simulation with stick-slip friction of 2-20 % of stall torque, backlash, delay and noise on 100 unseen synthetic motors (B8): spec met in 79-94 % of cases against 14-82 % with plain PD and "
               "51-83 % with the integral-action law told the true friction. With no friction it was 93 %, as for PD, but 14 % of cases were still moving at the end against 5 %. "
-              "Not tested: gravity loads (not offered), a real driver and encoder, other breakaway ratios. It is not in the exported controller."]
+              "Robustness (B9, 50 unseen motors): the same advantage held with breakaway torque 1.0 and 3.0 times the sliding friction and with 3 counts of encoder noise, EXCEPT where the breakaway torque exceeds what the pulse cap can deliver "
+              "(about 40 % of stall torque; breakaway 3 x sliding friction of 20 % of stall torque): there it met the spec in 33 % of cases against 45 % for the integral-action law told the true friction and 19 % for plain PD. "
+              "If the joint's static friction could be that high, measure it first. Not tested: gravity loads (not offered), a real driver and encoder. It is not in the exported controller."]
     if r["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
     if r["conflicts"]:

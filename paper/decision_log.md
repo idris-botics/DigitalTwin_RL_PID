@@ -366,3 +366,13 @@ Descriptive, by true friction (knock / PD alone / integral law told the true fri
 
 - **Question:** B8's knocker (settings unchanged) under conditions B8 did not test: breakaway 1.0 and 3.0 x sliding friction (3.0 x 20 % = 60 % of stall torque, more than the 40 % voltage cap can deliver, so a failure is expected there), and 3 counts rms of encoder noise instead of 1.
 - **Run:** zoo seeds 11000-11049, once; free-inertia loads; sliding friction 5, 10, 20 %; methods none, knock, v2_true. **Descriptive only: there is no adoption rule.** The output decides the wording of the `auto_tune` offer (a condition in which the knocker is below PD alone or below the adopted law is named there).
+
+## Outcome of B9 (run once on zoo motors 11000-11049, 2026-12-09; descriptive)
+
+Share meeting the spec (knock / PD alone / adopted law told the true friction), friction 5 / 10 / 20 %:
+- base (breakaway 1.5, 1 count noise): 89/69/75, 85/47/62, 75/22/59 %.
+- breakaway 1.0: 91/71/77, 85/49/65, 77/23/58 %.
+- noise 3 counts: 90/75/75, 85/61/61, 76/27/54 %.
+- **breakaway 3.0: 85/65/68, 85/45/55, 33/19/45 %.**
+
+The knocker's advantage over PD and over the adopted law holds in every condition but one: breakaway 3.0 x sliding friction at 20 % of stall torque (breakaway torque 60 % of stall, above what the 40 % pulse cap delivers), where it falls below the adopted law (33 % against 45 %) but stays above PD. As expected before the run. `auto_tune` now says so. Not tested: a higher cap (it would raise the shock risk), velocity-dependent friction, hardware.
