@@ -82,3 +82,12 @@ def test_infeasible_load_is_reported_not_tuned(tmp_path, capsys):
     heavy.write_text("id: heavy\nload:\n  arm_length_m: 1.0\n  payload_mass_kg: 500.0\n  gravity: true\ntask:\n  target_deg: [90]\n", encoding="utf-8")
     assert auto_tune.main(["--datasheet", str(ds), "--load", str(heavy)]) == 2
     assert "cannot be driven" in capsys.readouterr().err
+
+
+def test_knocker_is_offered_for_free_inertia_loads_only_and_within_the_voltage_limit():
+    from tuning.loads import load_load
+
+    free = auto_tune.tune(datasheet(), load_load("bare_shaft"), motor_id="demo")
+    k = free["knocker"]
+    assert k["pd_gains"]["Ki"] == 0.0 and 0.0 < k["start_volts"] < k["max_volts"] <= 0.4 * 12.0 + 1e-9 and "impulsive knocker" in auto_tune.render(free)
+    assert auto_tune.tune(datasheet(), load_load("arm_1kg_10cm"), motor_id="demo")["knocker"] is None

@@ -2,6 +2,7 @@
 
 ## Unreleased (version 2, see docs/V2_PLAN.md)
 
+- **Impulsive knocker (B8, simulation only):** `controllers/knocker.py`, a pulse controller for stuck joints that needs no friction estimate; `tuning/impulsive.py`; `auto_tune` offers it for free-inertia loads. +37.3 points over PD and +20.8 over the integral law told the true friction on 100 unseen synthetic motors; 14 % of friction-free cases still moving at the end against 5 % for PD. Not in the exported controller; real driver, encoder and shock limits untested.
 - **Opt-in controller and plant features** (default off, `docs/v2_control.md`): model feedforward, trapezoidal reference, derivative on
   measurement, bumpless Ki, direction-dependent gearbox efficiency, kinematic backlash. The pre-specified evaluation found feedforward plus
   trajectory *worse* than a well-tuned PID when the model is as uncertain as today's datasheet; it matches PID once the model is within about 10 %.
