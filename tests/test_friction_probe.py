@@ -53,3 +53,14 @@ def test_csv_round_trip(tmp_path):
                 w.writerow([f"run{d}", f"{a:.4f}", f"{b:.5f}", int(round(c * cpr / 360.0))])
     r = fp.analyze_csv(path, vr, cpr)
     assert r["n_found"] == 2 and r["breakaway_share"] == pytest.approx(0.15, rel=0.1) and "declare at most" in r["note"]
+
+
+def test_noisy_coarse_encoder_does_not_trigger_a_false_breakaway():
+    seed, fam, true_cfg, est_cfg, load = next(c for c in benchmark.universal_cases(13028, 1, families=("ratio1",)))   # 640 counts per revolution
+    vr, cpd = true_cfg["supply"]["V_rated"], 360.0 / true_cfg["encoder"]["output_cpr"]
+    e = fp.analyze(*fp.run_in_twin(true_cfg, load, 0.20, 3.0, 1, seed, noise_counts=3.0), vr, cpd)    # breakaway 60 % of stall torque: above the cap
+    assert not e.found
+    p = fp.FrictionProbe(0.001, 12.0, 0.04)
+    rng = np.random.default_rng(0)
+    [p(math.radians(float(rng.normal(0.0, 1.0)))) for _ in range(250)]                               # a rest with 1 deg of noise
+    assert p.onset > math.radians(6 * 1.0 / math.sqrt(fp.AVG_SAMPLES) * 0.8)

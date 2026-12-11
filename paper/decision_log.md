@@ -400,3 +400,13 @@ Descriptive: the gain is small on the heavier arm (holding torque 1/2 of the del
 - **Test:** zoo seeds 13000-13049, run once; free-inertia loads (ratios 0/1/4); stick-slip friction with sliding 2/5/10/20 % of stall torque and breakaway 1.0/1.5/3.0 times sliding; 1 deg of play, 2 samples of delay, encoder noise 1 and 3 counts; both directions.
 - **Criteria (all must hold, on cases whose true breakaway share lies between 5 % and 40 %):** (a) both directions break away in at least 99 %; (b) estimate / truth has median 0.95-1.15 and 90th percentile at most 1.30; (c) 95th percentile of joint travel at most 10 deg and maximum at most 30 deg; (d) no estimate at all where the true breakaway share is above 45 % (the probe must say "not found", not invent a number).
 - **If a criterion fails,** the result is reported as a failure and the tool stays documented as not validated even in simulation.
+
+## Outcome of B11 (run once on zoo motors 13000-13049, 2026-12-11): criteria NOT all met
+
+Accuracy, detection and travel passed (on 2700 cases with true breakaway between 5 % and 40 % of stall torque: both directions broke away in 100 %; estimate / truth median 1.015, 90th percentile 1.105; travel 95th percentile 3.3 deg, maximum 9.8 deg). Estimates were high rather than low for friction below 5 % (1.3 times the truth at 2 % sliding with breakaway = sliding), as expected from the ramp's lateness. **Criterion (d) failed:** where the true breakaway is above the cap the probe must say "not found", and it returned an estimate in 3 of 300 cases (0.25 of stall torque against a truth of 0.60, an underestimate by 58 %). All three are one motor (13028; 640 counts per revolution, 0.56 deg per count) at 3 counts of noise: the 20-sample mean of that noise crossed the fixed onset threshold of 3 counts (1.7 deg) by chance during the long ramp, so the probe reported motion that was not there. An underestimate is the dangerous direction (it would tell the user the knocker is adequate).
+
+**Post-hoc change (made after seeing this result; hence B11b below):** the onset threshold also has to exceed 6 standard errors of the 20-sample mean, with the noise measured from the 0.2 s rest at the start of each run. B11b re-runs the same criteria once on motors not used before (14000-14049).
+
+## Pre-specification of B11b: the amended breakaway probe (recorded BEFORE zoo motors 14000-14049 were run, 2026-12-11)
+
+Same probe plus the noise-scaled onset threshold above; same cases and the same four criteria as B11 (all must hold); zoo seeds 14000-14049, run once. If it fails again, the tool stays documented as not validated.

@@ -6,7 +6,7 @@ torque (here 1.0-3.0 times it), so the share is an upper bound for what to decla
 the voltage limit, B9) can break the joint away at all. Viscous friction and the gravity torque, if any, add to what is measured: use a horizontal free-inertia load.
 
 Protocol (one run, one direction; repeat in both directions, several times): 0.2 s at 0 V; ramp the voltage up at 2 % of the voltage rating per second until the 20-sample mean of the angle has moved 0.1 deg (at least 3 encoder counts);
-that voltage is the breakaway; then 0 V. Aborts at 40 % of the voltage rating without motion (breakaway above that is reported as not found). The joint moves by about the onset threshold plus what it coasts: the travel is reported. ``FrictionProbe``
+that voltage is the breakaway; then 0 V. (The threshold is also at least 6 standard errors of the 20-sample mean, with the noise measured during the 0.2 s rest.) Aborts at 40 % of the voltage rating without motion (breakaway above that is reported as not found). The joint moves by about the onset threshold plus what it coasts: the travel is reported. ``FrictionProbe``
 is the state machine (in simulation it is the twin's ``feedforward`` with zero PID gains; also the firmware reference); ``analyze`` reads only a log (time, voltage, output angle), so the same
 function is used on bench data.
 
@@ -34,6 +34,7 @@ import numpy as np  # noqa: E402
 
 ONSET_DEG = 0.1                          # least onset threshold; the threshold used is max(this, ONSET_COUNTS encoder counts)
 ONSET_COUNTS = 3.0
+ONSET_SIGMAS = 6.0                       # the onset must also exceed this many standard errors of the 20-sample mean, with the noise measured during the rest at the start (B11b)
 SLOPE_SHARE = 0.02                       # voltage ramp rate: 2 % of the voltage rating per second (a 12 V motor: 0.24 V/s)
 CAP_SHARE = 0.40                         # the ramp stops at 40 % of the voltage rating (the knocker's pulse cap, B9)
 AVG_SAMPLES = 20
@@ -66,6 +67,7 @@ class FrictionProbe:
         if self.phase == "dwell":
             if self.k >= int(round(DWELL_S / self.dt)):
                 self._theta0 = float(np.mean(self._hist))
+                self.onset = max(self.onset, ONSET_SIGMAS * float(np.std(self._hist)) / math.sqrt(AVG_SAMPLES))
                 self.phase = "up"
             return 0.0
         if self.phase == "up":
@@ -99,8 +101,9 @@ def analyze(t: Sequence[float], V: Sequence[float], theta_deg: Sequence[float], 
     dt = float(np.median(np.diff(t)))
     n0 = max(1, int(round(DWELL_S / dt)))
     th0 = float(np.mean(th[:n0]))
+    threshold = max(onset_deg(count_deg), ONSET_SIGMAS * float(np.std(th[:n0])) / math.sqrt(AVG_SAMPLES))
     smooth = np.convolve(th, np.ones(AVG_SAMPLES) / AVG_SAMPLES, mode="full")[:len(th)]
-    moved = np.nonzero((np.abs(smooth - th0) > onset_deg(count_deg)) & (np.arange(len(th)) >= n0))[0]
+    moved = np.nonzero((np.abs(smooth - th0) > threshold) & (np.arange(len(th)) >= n0))[0]
     travel = float(np.max(np.abs(smooth - th0)))
     if moved.size == 0:
         return Estimate(float("nan"), travel, False)
@@ -214,7 +217,7 @@ def criteria(rows: List[dict]) -> dict:
 
 def render(rows: List[dict], meta: dict) -> str:
     c = criteria(rows)
-    L = ["# Experiment B11: breakaway probe (simulation only, pre-validation)", "",
+    L = ["# Experiment B11b: breakaway probe (amended) (simulation only, pre-validation)", "",
          f"{meta['motors']} held-out synthetic motors (zoo seeds {meta['first_seed']}-{meta['first_seed'] + meta['motors'] - 1}) x inertia ratios 0/1/4; stick-slip friction, 1 deg of play, 2 samples of delay; encoder noise 1 and 3 counts; both directions.", "",
          "## Pre-specified criteria (true breakaway share between 5 % and 40 % of stall torque)", "",
          f"- cases: {c['n']}; both directions broke away: {c['found_both'] * 100:.1f} % (need >= 99)",
@@ -252,8 +255,8 @@ def main(argv=None) -> int:
         print(f"runs {r['n_runs']}, broke away {r['n_found']}, breakaway share {r['breakaway_share']:.4g} (spread {r['spread_share']:.3g}), max travel {r['max_travel_deg']:.2f} deg")
         print(r["note"])
         return 0
-    if a.first_seed < 13000:
-        print("note: seeds below 13000 are training/development motors; the pre-specified held-out set is 13000-13049", file=sys.stderr)
+    if a.first_seed < 14000:
+        print("note: seeds below 14000 are training/development or used motors; the pre-specified held-out set for the amended probe is 14000-14049", file=sys.stderr)
     rows = evaluate(a.first_seed, a.n, jobs=a.jobs)
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
