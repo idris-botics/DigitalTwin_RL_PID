@@ -2,6 +2,7 @@
 
 ## Unreleased (version 2, see docs/V2_PLAN.md)
 
+- **Breakaway probe (B11/B11b, simulation only):** `tuning/friction_probe.py` and `docs/friction_probe.md`: static friction as a share of stall torque from an open-loop voltage ramp and the output encoder, with a bench-log analyzer (`python -m tuning.friction_probe analyze`). In simulation the estimate was 1.02 times the truth at the median (90th percentile 1.13) with at most 10 degrees of travel; the first held-out run failed one criterion and was amended and re-run on fresh motors. Never run on hardware.
 - **Impulsive knocker (B8, simulation only):** `controllers/knocker.py`, a pulse controller for stuck joints that needs no friction estimate; `tuning/impulsive.py`; `auto_tune` offers it for free-inertia loads. +37.3 points over PD and +20.8 over the integral law told the true friction on 100 unseen synthetic motors; 14 % of friction-free cases still moving at the end against 5 % for PD. Not in the exported controller; real driver, encoder and shock limits untested. B9: holds across breakaway ratios and encoder noise except where breakaway torque exceeds the pulse cap. B10: also offered on gravity-loaded arms (+7.0 points).
 - **Opt-in controller and plant features** (default off, `docs/v2_control.md`): model feedforward, trapezoidal reference, derivative on
   measurement, bumpless Ki, direction-dependent gearbox efficiency, kinematic backlash. The pre-specified evaluation found feedforward plus

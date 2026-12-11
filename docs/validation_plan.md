@@ -82,6 +82,11 @@ Common: sample at the control rate (1 kHz) or faster; log in the bench schema of
 - **Extraction:** Kt*i = tau_c*sign(w) + Bm*w -> intercept and slope per direction.
 - **Twin expects:** tau_c = 0 and Bm = 1e-6 N.m.s/rad (method_c); method_d family Bm 2.4e-6.
 
+### T7b Breakaway (static friction) probe
+- **Purpose:** the static friction of the joint as a share of stall torque: the number the friction results (B6-B10) depend on, which nobody has measured.
+- **Procedure and analysis:** `docs/friction_probe.md` (open-loop voltage ramp at 2 % of the rating per second, output encoder only, both directions, 5 repeats each; `python -m tuning.friction_probe analyze`). Simulation only so far (B11b).
+- **Twin expects:** none (the twin's friction is a model input); declare at most the measured share to `auto_tune` and check it against the knocker's tested range (<= 0.30).
+
 ### T8 Gearbox efficiency
 - **Purpose:** eta (0.80 estimated; 0.35 under method_d).
 - **Procedure:** with a known output torque (a calibrated mass on a lever arm, arm horizontal), compare the motor current at slow steady speed with the no-load current at the same speed.
