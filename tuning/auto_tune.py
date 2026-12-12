@@ -93,10 +93,12 @@ def tune(datasheet_text: str, load: Load, *, motor_id: str = "motor", load_note:
     vlim, acc = voltage_limit(cfg, load), math.radians(load.accuracy_deg)
     k = Knocker.standard(1.0, acc, vlim)
     knocker = dict(pd_gains=dict(Kp=base[0], Ki=base[1], Kd=base[2]), on_gravity_load=bool(load.gravity), band_deg=math.degrees(k.band), move_tol_deg=math.degrees(k.tol),
-                   start_volts=k.v0, max_volts=k.vmax, wait_s=0.075, pulse_s=0.01, growth=k.growth)
+                   start_volts=k.v0, max_volts=k.vmax, wait_s=0.075, pulse_s=0.01, growth=k.growth, band_rad=k.band, move_tol_rad=k.tol)
+    export_inputs = dict(dt_s=cfg["simulation"]["control_loop_dt_s"], tau_f_s=cfg.get("controller", {}).get("derivative_filter_tau_s", 0.01), v_max=float(vlim),
+                         supply_V=cfg["supply"]["V_rated"], output_cpr=cfg["encoder"]["output_cpr"], motor_id=motor_id, load_id=load.id)
     wide = [f"{k}: {v.lo:.4g} .. {v.hi:.4g}" for k, v in model.params.items()]
     return dict(motor=motor_id, load=load.id, gains=dict(Kp=gains[0], Ki=gains[1], Kd=gains[2]), margins={k: (float(v) if not isinstance(v, bool) else v) for k, v in margins.items()},
-                nominal=nominal, nominal_meets_spec=bool(meets), cases_checked=len(ctxs), failing_cases=failing, robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, knocker=knocker, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
+                nominal=nominal, nominal_meets_spec=bool(meets), cases_checked=len(ctxs), failing_cases=failing, robust_share=rob, drivable=drivable, warnings=warnings, friction_compensation=compensation, knocker=knocker, export_inputs=export_inputs, conflicts=[c["what"] + ": " + c["detail"] for c in model.conflicts],
                 parameter_intervals=wide, assumed_answers=ASSUMED_ANSWERS, universal_params=params.__dict__, load_note=load_note,
                 spec=dict(max_overshoot_pct=load.max_overshoot_pct, max_settling_s=load.max_settling_s, accuracy_deg=load.accuracy_deg),
                 fit_provenance={k: prov.get(k) for k in ("train_seeds", "date")})
@@ -142,7 +144,7 @@ def render(r: dict) -> str:
                   "51-83 % with the integral-action law told the true friction. With no friction it was 93 %, as for PD, but 14 % of cases were still moving at the end against 5 %."]
         L += ["- Robustness (B9, 50 unseen motors, free-inertia loads): the same advantage held with breakaway torque 1.0 and 3.0 times the sliding friction and with 3 counts of encoder noise, EXCEPT where the breakaway "
               "torque exceeds what the pulse cap can deliver (about 40 % of stall torque; breakaway 3 x sliding friction of 20 % of stall torque): there it met the spec in 33 % of cases against 45 % for the "
-              "integral-action law told the true friction and 19 % for plain PD. If the joint's static friction could be that high, measure it first (`docs/friction_probe.md`: a voltage ramp and the encoder; simulation-checked only). Not tested: a real driver and encoder. It is not in the exported controller."]
+              "integral-action law told the true friction and 19 % for plain PD. If the joint's static friction could be that high, measure it first (`docs/friction_probe.md`: a voltage ramp and the encoder; simulation-checked only). Not tested: a real driver and encoder. To export it: `python -m tuning.export_knocker report.json --format py|c|arduino` (the C and Arduino text is not compiled)."]
     if r["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in r["warnings"]]
     if r["conflicts"]:
