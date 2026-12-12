@@ -98,7 +98,15 @@ def onset_deg(count_deg: float) -> float:
 def analyze(t: Sequence[float], V: Sequence[float], theta_deg: Sequence[float], v_rated: float, count_deg: float) -> Estimate:
     """One run, from the log alone. ``found`` is False if the joint never moved (breakaway above the probe's cap)."""
     t, V, th = np.asarray(t, float), np.abs(np.asarray(V, float)), np.asarray(theta_deg, float)
+    if not (t.size == V.size == th.size) or t.size < 2:
+        raise ValueError("the log needs the same number (at least 2) of time, voltage and angle samples")
+    if not (np.all(np.isfinite(t)) and np.all(np.isfinite(V)) and np.all(np.isfinite(th))):
+        raise ValueError("the log contains NaN or infinite values: fix the logging, do not read this as 'not found'")
     dt = float(np.median(np.diff(t)))
+    if not dt > 0.0:
+        raise ValueError("the time stamps do not increase: the log needs the sample times")
+    if t.size < int(round(DWELL_S / dt)) + AVG_SAMPLES:
+        raise ValueError(f"the log is too short: it needs the {DWELL_S:g} s rest at 0 V and at least {AVG_SAMPLES} samples after it")
     n0 = max(1, int(round(DWELL_S / dt)))
     th0 = float(np.mean(th[:n0]))
     threshold = max(onset_deg(count_deg), ONSET_SIGMAS * float(np.std(th[:n0])) / math.sqrt(AVG_SAMPLES))
@@ -106,6 +114,8 @@ def analyze(t: Sequence[float], V: Sequence[float], theta_deg: Sequence[float], 
     moved = np.nonzero((np.abs(smooth - th0) > threshold) & (np.arange(len(th)) >= n0))[0]
     travel = float(np.max(np.abs(smooth - th0)))
     if moved.size == 0:
+        if float(np.max(V)) < 0.9 * CAP_SHARE * v_rated:
+            raise ValueError(f"no motion, but the voltage only reached {float(np.max(V)):.3g} V, below the probe's cap of {CAP_SHARE * v_rated:.3g} V: the log is cut short or the voltage was not applied; this is not 'not found'")
         return Estimate(float("nan"), travel, False)
     return Estimate(float(V[int(moved[0])] / v_rated), travel, True)
 
@@ -251,7 +261,11 @@ def main(argv=None) -> int:
     b.add_argument("--counts-per-rev", type=float, required=True, help="output-shaft encoder counts per revolution")
     a = ap.parse_args(argv)
     if a.cmd == "analyze":
-        r = analyze_csv(a.csv, a.v_rated, a.counts_per_rev)
+        try:
+            r = analyze_csv(a.csv, a.v_rated, a.counts_per_rev)
+        except (ValueError, KeyError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         print(f"runs {r['n_runs']}, broke away {r['n_found']}, breakaway share {r['breakaway_share']:.4g} (spread {r['spread_share']:.3g}), max travel {r['max_travel_deg']:.2f} deg")
         print(r["note"])
         return 0
