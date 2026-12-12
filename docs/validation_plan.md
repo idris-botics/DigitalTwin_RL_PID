@@ -17,6 +17,8 @@ The model chain *12 V DC motor -> 180:1 gearbox -> output shaft -> arm/payload -
 | Is 27.18 kg.cm the theoretical or a practical stall torque? | Gearbox efficiency 0.35 vs 0.80 (method_d vs d2) | Test T2 with a torque arm, T9 |
 | 151 g.cm "base motor rated torque" equals 27.18 kg.cm / 180 exactly | Probably a reflected, not measured, value | Not used as data; T2/T3 give the real numbers |
 
+A short ordered subset for a first session (three hours) is in `docs/first_bench_session.md`.
+
 ## 3. Safety and setup
 
 Complete and initial before **every** session (`hardware/safety/checklist.md` is generated from this list in the paper-preparation phase):
