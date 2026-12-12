@@ -145,3 +145,23 @@ def test_the_algorithm_of_the_c_text_matches_the_knocker_on_a_recorded_run(repor
     a = [ref(m, target) for m in measured]
     b = [port.step(m, target) for m in measured]
     assert a == b and any(x != 0.0 for x in a)
+
+
+def test_exported_controller_matches_on_a_gravity_arm_too():
+    from models.joint import Joint, JointParams
+
+    seed = 5001
+    load = load_load("arm_1kg_10cm")
+    rep = auto_tune.tune(zoo.make_datasheet(zoo.make_motor(seed), seed), load, motor_id="demo")
+    ns = {}
+    exec(compile(export_knocker.to_python(rep, date="2026-01-01"), "exported.py", "exec"), ns)       # noqa: S102 - our own generated code
+    k, ex, g, cfg = rep["knocker"], rep["export_inputs"], rep["knocker"]["pd_gains"], _cfg()
+    assert g["Ki"] > 0.0                                                    # the law's gains with integral action, not PD
+    joint = Joint(JointParams(payload_mass_kg=load.payload_nominal_kg, arm_length_m=load.arm_length_m, arm_mass_kg=load.arm_mass_kg, gravity_on=load.gravity))
+    ref = Knocker(ex["dt_s"], k["band_rad"], k["move_tol_rad"], k["start_volts"], k["max_volts"], k["wait_s"], k["pulse_s"], k["growth"])
+    gains = (g["Kp"], g["Ki"], g["Kd"])
+    a = build_twin_from_config(cfg, *gains, joint=joint, feedforward=ref, seed=1, noise_counts=1.0).run(math.radians(30), 2000)
+    tw = build_twin_from_config(cfg, *gains, joint=joint, feedforward=ns["KNOCKER"], seed=1, noise_counts=1.0)
+    tw.pid = ns["Controller"]()
+    b = tw.run(math.radians(30), 2000)
+    assert np.array_equal(a["V_cmd"], b["V_cmd"]) and np.array_equal(a["theta_out"], b["theta_out"])
