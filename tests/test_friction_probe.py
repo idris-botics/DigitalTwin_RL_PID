@@ -64,3 +64,21 @@ def test_noisy_coarse_encoder_does_not_trigger_a_false_breakaway():
     rng = np.random.default_rng(0)
     [p(math.radians(float(rng.normal(0.0, 1.0)))) for _ in range(250)]                               # a rest with 1 deg of noise
     assert p.onset > math.radians(6 * 1.0 / math.sqrt(fp.AVG_SAMPLES) * 0.8)
+
+
+def test_bad_logs_are_errors_not_a_silent_not_found():
+    t = np.arange(2000) * 1e-3
+    ok_v = np.linspace(0.0, 6.0, 2000)
+    for args, msg in (((t[:1], ok_v[:1], np.zeros(1)), "at least 2"), ((t[:10], ok_v[:10], np.zeros(10)), "too short"),
+                      ((t, ok_v, np.full(2000, np.nan)), "NaN"), ((np.zeros(2000), ok_v, np.zeros(2000)), "increase"),
+                      ((t, np.linspace(0.0, 1.0, 2000), np.zeros(2000)), "cut short")):
+        with pytest.raises(ValueError, match=msg):
+            fp.analyze(*args, 12.0, 0.04)
+    assert not fp.analyze(t, ok_v, np.zeros(2000), 12.0, 0.04).found        # a genuine no-motion log reaching the cap is still "not found"
+
+
+def test_cli_reports_a_bad_log_without_a_traceback(tmp_path, capsys):
+    path = tmp_path / "bad.csv"
+    path.write_text("t_s,v_applied_V,theta_counts\n0,0,0\n0.001,0,0\n", encoding="utf-8")
+    assert fp.main(["analyze", str(path), "--v-rated", "12", "--counts-per-rev", "9360"]) == 2
+    assert "error:" in capsys.readouterr().err
